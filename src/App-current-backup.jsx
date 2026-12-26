@@ -1,0 +1,414 @@
+
+import React, { useState } from "react";
+import {
+  Home, Search, MapPin, Heart, Menu, X, ArrowRight,
+  Building2, Store, BedDouble, Building, Phone,
+  ShieldCheck, KeyRound, Plus, ChevronRight, Star
+} from "lucide-react";
+import "./style.css";
+
+const properties = [
+  {
+    id: 1, type: "????", title: "???????? 2 BHK ?????? ????",
+    location: "??????? ??????, ????",
+    rent: 6500, deposit: 10000, area: "900 ???????",
+    beds: "2 BHK",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000",
+    tag: "????????"
+  },
+  {
+    id: 2, type: "????", title: "????? ???????? ???",
+    location: "?? ?????? ?? ???, ????",
+    rent: 2500, deposit: 3000, area: "250 ???????",
+    beds: "1 ????",
+    image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1000",
+    tag: "???"
+  },
+  {
+    id: 3, type: "?????", title: "????? ????? ??? ?????? ?????",
+    location: "????? ?????, ????",
+    rent: 5000, deposit: 10000, area: "200 ???????",
+    beds: "??????????",
+    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000",
+    tag: "?????"
+  },
+  {
+    id: 4, type: "????", title: "?????? ???? ?????",
+    location: "???? ???, ????",
+    rent: 7000, deposit: 12000, area: "400 ???????",
+    beds: "????",
+    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000",
+    tag: "???"
+  },
+  {
+    id: 5, type: "????", title: "???? ?? ????? ???????? ????",
+    location: "????, ???? ????",
+    rent: 8000, deposit: 15000, area: "1100 ???????",
+    beds: "2 BHK",
+    image: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1000",
+    tag: "????????"
+  },
+  {
+    id: 6, type: "????", title: "????????????? ?? ??? ????",
+    location: "????? ?? ???, ????",
+    rent: 1500, deposit: 2000, area: "180 ???????",
+    beds: "1 ????",
+    image: "https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=1000",
+    tag: "???"
+  }
+];
+
+const categories = [
+  { name: "???", icon: Home, desc: "??? ?????????" },
+  { name: "????", icon: BedDouble, desc: "????? ??? ?? PG" },
+  { name: "????", icon: Building2, desc: "?????? ?? ??? ????" },
+  { name: "?????", icon: Store, desc: "?????????? ?????" },
+  { name: "????", icon: Building, desc: "???? ?? ?????" }
+];
+
+function App() {
+  const [category, setCategory] = useState("???");
+  const [location, setLocation] = useState("????");
+  const [keyword, setKeyword] = useState("");
+  const [maxRent, setMaxRent] = useState("???");
+  const [favorites, setFavorites] = useState([]);
+  const [mobileMenu, setMobileMenu] = useState(false);
+
+  const filtered = properties.filter(p => {
+    const typeMatch = category === "???" || p.type === category;
+    const searchText = `${p.title} ${p.location} ${p.type}`.toLowerCase();
+    const keywordMatch = searchText.includes(keyword.toLowerCase());
+    const locationMatch = !location.trim() ||
+      p.location.toLowerCase().includes(location.toLowerCase());
+    const rentMatch = maxRent === "???" || p.rent <= Number(maxRent);
+    return typeMatch && keywordMatch && locationMatch && rentMatch;
+  });
+
+  const toggleFavorite = id => {
+    setFavorites(old => old.includes(id)
+      ? old.filter(x => x !== id)
+      : [...old, id]);
+  };
+
+  const scrollTo = id => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setMobileMenu(false);
+  };
+
+  return (
+    <main className="site">
+
+      {/* Top bar */}
+      <div className="topbar">
+        <div className="wide-container topbar-inner">
+          <span><MapPin size={14}/> आरोन, जिला गुना, मध्य प्रदेश</span>
+          <span>आपकी प्रॉपर्टी, आपकी पसंद, आपका शहर!</span>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <header className="main-header">
+        <div className="wide-container nav-inner">
+          <a className="logo" href="#home">
+            <div className="logo-symbol"><Home size={27}/></div>
+            <div className="logo-copy">
+              <strong>ARYA <span>RENT HOUSE</span></strong>
+              <small>FIND YOUR PERFECT SPACE</small>
+            </div>
+          </a>
+
+          <nav className={mobileMenu ? "nav-menu open" : "nav-menu"}>
+            <a href="#home" onClick={() => setMobileMenu(false)}>होम</a>
+            <a href="#categories" onClick={() => setMobileMenu(false)}>कैटेगरी</a>
+            <a href="#properties" onClick={() => setMobileMenu(false)}>प्रॉपर्टी</a>
+            <a href="#owners" onClick={() => setMobileMenu(false)}>मालिकों के लिए</a>
+            <a href="#about" onClick={() => setMobileMenu(false)}>हमारे बारे में</a>
+            <a href="/login" className="mobile-action-login" onClick={() => setMobileMenu(false)}>लॉगिन / रजिस्ट्रेशन</a>
+            <a href="#owners" className="mobile-action-add" onClick={() => setMobileMenu(false)}>＋ प्रॉपर्टी जोड़ें</a>
+          </nav>
+
+          <div className="nav-buttons">
+            <button className="nav-login" onClick={() => window.location.href = "/login"}>
+              लॉगिन
+            </button>
+            <button className="nav-add" onClick={() => scrollTo("owners")}>
+              <Plus size={17}/> प्रॉपर्टी जोड़ें
+            </button>
+          </div>
+
+          <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)}>
+            {mobileMenu ? <X/> : <Menu/>}
+          </button>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="hero-full" id="home">
+        <div className="hero-shade"/>
+        <div className="wide-container hero-inner">
+          <div className="hero-copy">
+            <span className="hero-label">
+              <Star size={14} fill="currentColor"/> ARYA RENT HOUSE
+            </span>
+            <h1>
+              आपका नया घर,
+              <br/>
+              <span>आपकी नई शुरुआत।</span>
+            </h1>
+            <p>
+              कमरा, मकान, दुकान या ऑफिस — अब किराये की तलाश
+              होगी आसान। अपने शहर में सही जगह खोजें।
+            </p>
+
+            <div className="hero-trust">
+              <span><ShieldCheck/> बेहतर जानकारी</span>
+              <span><KeyRound/> आसान संपर्क</span>
+            </div>
+          </div>
+
+          <div className="search-panel">
+            <div className="search-title">
+              <div>
+                <small>अपनी पसंद की जगह खोजें</small>
+                <h2>प्रॉपर्टी सर्च करें</h2>
+              </div>
+              <Search size={25}/>
+            </div>
+
+            <div className="search-inputs">
+              <label className="search-control">
+                <span><MapPin size={17}/> शहर या लोकेशन</span>
+                <input value={location}
+                  onChange={e => setLocation(e.target.value)}
+                  placeholder="????, ????..."/>
+              </label>
+
+              <label className="search-control">
+                <span><Home size={17}/> क्या चाहिए?</span>
+                <select value={category} onChange={e => setCategory(e.target.value)}>
+                  {categories.map(c => <option key={c.name}>{c.name}</option>)}
+                </select>
+              </label>
+
+              <label className="search-control">
+                <span>अधिकतम किराया</span>
+                <select value={maxRent} onChange={e => setMaxRent(e.target.value)}>
+                  <option value="???">कोई भी बजट</option>
+                  <option value="2000">₹2,000 तक</option>
+                  <option value="5000">₹5,000 तक</option>
+                  <option value="10000">₹10,000 तक</option>
+                  <option value="20000">₹20,000 तक</option>
+                </select>
+              </label>
+            </div>
+
+            <button className="hero-search-btn" onClick={() => scrollTo("properties")}>
+              <Search size={20}/> प्रॉपर्टी खोजें
+            </button>
+            <div className="search-note">अपनी जरूरत के अनुसार सही प्रॉपर्टी चुनें।</div>
+          </div>
+        </div>
+        <div className="hero-bottom">
+          <div className="wide-container hero-bottom-inner">
+            <span>घर हो या दुकान, तलाश यहीं पूरी होगी।</span>
+            <span>ARON • GUNA • MADHYA PRADESH</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section className="section-block" id="categories">
+        <div className="wide-container">
+          <div className="section-head">
+            <div>
+              <span className="section-kicker">EXPLORE CATEGORIES</span>
+              <h2>आप क्या किराये पर ढूँढ रहे हैं?</h2>
+              <p>अपनी जरूरत के अनुसार कैटेगरी चुनें।</p>
+            </div>
+            <button className="text-link" onClick={() => {
+              setCategory("???"); scrollTo("properties");
+            }}>सभी प्रॉपर्टी <ArrowRight size={17}/></button>
+          </div>
+
+          <div className="category-list">
+            {categories.map(c => {
+              const Icon = c.icon;
+              return (
+                <button key={c.name}
+                  className={`category-tile ${category === c.name ? "chosen" : ""}`}
+                  onClick={() => {
+                    setCategory(c.name);
+                    scrollTo("properties");
+                  }}>
+                  <span className="tile-icon"><Icon size={28}/></span>
+                  <strong>{c.name === "???" ? "??? ?????????" : c.name}</strong>
+                  <small>{c.desc}</small>
+                  <ArrowRight className="tile-arrow" size={18}/>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Properties */}
+      <section className="listing-section" id="properties">
+        <div className="wide-container">
+          <div className="section-head">
+            <div>
+              <span className="section-kicker">FEATURED PROPERTIES</span>
+              <h2>आपके शहर की प्रॉपर्टी</h2>
+              <p>अपनी पसंद की जगह खोजें और जानकारी देखें।</p>
+            </div>
+            <span className="result-count">{filtered.length} प्रॉपर्टी मिलीं</span>
+          </div>
+
+          <div className="filter-bar">
+            <input placeholder="??? ?? ?????? ?? ?????..."
+              value={keyword} onChange={e => setKeyword(e.target.value)}/>
+            <select value={category} onChange={e => setCategory(e.target.value)}>
+              {categories.map(c => <option key={c.name}>{c.name}</option>)}
+            </select>
+            <button onClick={() => {
+              setKeyword(""); setCategory("???"); setMaxRent("???");
+              setLocation("????");
+            }}>फिल्टर हटाएँ</button>
+          </div>
+
+          <div className="listing-grid">
+            {filtered.map(p => (
+              <article className="listing-card" key={p.id}>
+                <div className="listing-photo">
+                  <img src={p.image} alt={p.title}/>
+                  <span className="listing-tag">{p.tag}</span>
+                  <button className={`heart-btn ${favorites.includes(p.id) ? "liked" : ""}`}
+                    onClick={() => toggleFavorite(p.id)}>
+                    <Heart size={19} fill={favorites.includes(p.id) ? "currentColor" : "none"}/>
+                  </button>
+                  <span className="photo-type">{p.type}</span>
+                </div>
+
+                <div className="listing-content">
+                  <div className="listing-location"><MapPin size={15}/> {p.location}</div>
+                  <h3>{p.title}</h3>
+                  <div className="listing-specs">
+                    <span><Home size={15}/>{p.beds}</span>
+                    <span><Building size={15}/>{p.area}</span>
+                  </div>
+                  <div className="listing-price-row">
+                    <div className="listing-price">
+                      <strong>₹{p.rent.toLocaleString("en-IN")}</strong>
+                      <small>/ महीना</small>
+                    </div>
+                    <button className="details-btn" onClick={() => alert("?? ???? ????????? ??? ???????? ????? ???? ??? ??? ?????????")}>
+                      विवरण देखें <ChevronRight size={16}/>
+                    </button>
+                  </div>
+                  <div className="deposit">?????? ????: ?{p.deposit.toLocaleString("en-IN")}</div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="no-results">
+              <Search size={38}/>
+              <h3>कोई प्रॉपर्टी नहीं मिली</h3>
+              <p>कृपया लोकेशन या फिल्टर बदलकर फिर खोजें।</p>
+              <button onClick={() => {
+                setKeyword(""); setCategory("???"); setMaxRent("???");
+              }}>सभी प्रॉपर्टी देखें</button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Owner CTA */}
+      <section className="owner-section" id="owners">
+        <div className="wide-container owner-banner">
+          <div className="owner-text">
+            <span className="section-kicker">FOR PROPERTY OWNERS</span>
+            <h2>आपकी प्रॉपर्टी खाली है?</h2>
+            <p>अपने कमरे, मकान या दुकान को Arya Rent House पर लिस्ट करें और नए किरायेदारों तक पहुँचें।</p>
+            <button onClick={() => window.location.href = "/login"}>
+              <Plus size={18}/> प्रॉपर्टी लिस्ट करें
+            </button>
+          </div>
+          <div className="owner-graphic">
+            <Building2 size={110}/>
+            <span>YOUR SPACE. OUR PLATFORM.</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits */}
+      <section className="benefit-section" id="about">
+        <div className="wide-container">
+          <div className="section-head centered">
+            <div>
+              <span className="section-kicker">WHY ARYA RENT HOUSE</span>
+              <h2>किराये की तलाश अब आसान</h2>
+              <p>मालिक और किरायेदार को एक ही प्लेटफॉर्म पर जोड़ने का प्रयास।</p>
+            </div>
+          </div>
+          <div className="benefit-grid">
+            <div><ShieldCheck/><h3>बेहतर जानकारी</h3><p>प्रॉपर्टी की जानकारी और सत्यापन की व्यवस्था।</p></div>
+            <div><Search/><h3>आसान खोज</h3><p>लोकेशन और बजट के अनुसार प्रॉपर्टी खोजें।</p></div>
+            <div><Phone/><h3>सीधा संपर्क</h3><p>मालिक या अधिकृत एजेंट से संपर्क करें।</p></div>
+            <div><Heart/><h3>पसंदीदा लिस्टिंग</h3><p>अपनी पसंद की प्रॉपर्टी सेव करें।</p></div>
+          </div>
+        </div>
+      </section>
+
+      {/* Login info */}
+      <section className="login-section" id="login-info">
+        <div className="wide-container login-banner">
+          <div>
+            <span className="section-kicker">JOIN ARYA RENT HOUSE</span>
+            <h2>आज ही जुड़ें हमारे प्लेटफॉर्म से</h2>
+            <p>मकान मालिक, किरायेदार और एजेंट के लिए अलग सुविधाएँ।</p>
+          </div>
+          <div className="login-roles">
+            <span>मकान मालिक</span>
+            <span>किरायेदार</span>
+            <span>एजेंट</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="main-footer">
+        <div className="wide-container footer-grid">
+          <div>
+            <a className="logo footer-logo" href="#home">
+              <div className="logo-symbol"><Home size={25}/></div>
+              <div className="logo-copy">
+                <strong>ARYA <span>RENT HOUSE</span></strong>
+                <small>FIND YOUR PERFECT SPACE</small>
+              </div>
+            </a>
+            <p className="footer-description">किराये का कमरा, मकान, दुकान और ऑफिस खोजने का आपका अपना प्लेटफॉर्म।</p>
+          </div>
+          <div>
+            <h3>Quick Links</h3>
+            <a href="#home">होम</a>
+            <a href="#categories">कैटेगरी</a>
+            <a href="#properties">प्रॉपर्टी खोजें</a>
+          </div>
+          <div>
+            <h3>हमसे जुड़ें</h3>
+            <a href="#owners">प्रॉपर्टी लिस्ट करें</a>
+            <a href="#login-info">लॉगिन / रजिस्ट्रेशन</a>
+            <p>आरोन, जिला गुना, मध्य प्रदेश</p>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          © 2026 Arya Rent House. All Rights Reserved.
+        </div>
+      </footer>
+    </main>
+  );
+}
+
+export default App;
+
