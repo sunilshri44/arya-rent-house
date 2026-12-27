@@ -98,6 +98,13 @@ export default function BookingStatus() {
             -webkit-print-color-adjust:exact !important;
           }
         }
+        @media print {
+          .receipt-card { background:#fff !important; color:#000 !important; padding:12mm !important; font-size:16px !important; }
+          .receipt-row { padding:17px 0 !important; border-bottom:1px solid #999 !important; }
+          .receipt-label { font-size:15px !important; color:#222 !important; }
+          .receipt-value { font-size:16px !important; color:#000 !important; }
+          .receipt-status { background:#fff !important; color:#000 !important; border:2px solid #333 !important; }
+        }
         @media(max-width:600px) {
           .booking-container { padding:18px !important; }
           .receipt-card { padding:17px !important; }
