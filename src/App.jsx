@@ -150,7 +150,6 @@ function App() {
             <a href="#owners" className="mobile-action-add" onClick={() => setMobileMenu(false)}>＋ प्रॉपर्टी जोड़ें</a></nav>
 
           <div className="nav-buttons">
-            <button className="nav-login" onClick={() => window.location.href = "/booking-status"}>Booking Status</button>
             <button className="nav-login" onClick={() => window.location.href = "/login"}>
               लॉगिन
             </button>
