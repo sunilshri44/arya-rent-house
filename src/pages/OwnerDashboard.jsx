@@ -1,6 +1,6 @@
-﻿import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { Home, Plus, LogOut, Building2, RefreshCw, X, ImagePlus } from "lucide-react";
+import { Home, Plus, LogOut, Building2, RefreshCw, X, ImagePlus, KeyRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function OwnerDashboard() {
@@ -274,6 +274,7 @@ export default function OwnerDashboard() {
     <div className="owner-page">
       <header className="owner-header">
         <h2><Home/> ARYA RENT HOUSE <small>OWNER PANEL</small></h2>
+        <button onClick={() => navigate("/change-password")}><KeyRound size={17}/> Change Password</button>
         <button onClick={logout}><LogOut size={17}/> Logout</button>
       </header>
 

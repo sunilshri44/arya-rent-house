@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Home, LogOut, UserCircle, Search, MapPin, Heart,
   Building2, BedDouble, Store, BriefcaseBusiness,
-  Languages, Phone, RefreshCw
+  Languages, Phone, RefreshCw, KeyRound
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -136,6 +136,9 @@ export default function Dashboard() {
         <div className="tenant-header-actions">
           <button className="tenant-language" onClick={() => setLang(hi ? "en" : "hi")}>
             <Languages size={17}/> {hi ? "English" : "हिंदी"}
+          </button>
+          <button className="tenant-language" onClick={() => navigate("/change-password")}>
+            <KeyRound size={17}/> {hi ? "पासवर्ड बदलें" : "Change Password"}
           </button>
           <button className="tenant-logout" onClick={logout}>
             <LogOut size={17}/> {hi ? "लॉगआउट" : "Logout"}
