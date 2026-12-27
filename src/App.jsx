@@ -1,4 +1,4 @@
-﻿
+
 import React, { useState, useEffect } from "react";
 import {
   Home, Search, MapPin, Heart, Menu, X, ArrowRight,
@@ -10,61 +10,61 @@ import { supabase } from "./lib/supabase";
 
 const properties = [
   {
-    id: 1, type: "à¤®à¤•à¤¾à¤¨", title: "à¤ªà¥à¤°à¥€à¤®à¤¿à¤¯à¤® 2 BHK à¤«à¥ˆà¤®à¤¿à¤²à¥€ à¤®à¤•à¤¾à¤¨",
-    location: "à¤¸à¤°à¤¸à¥à¤µà¤¤à¥€ à¤•à¥‰à¤²à¥‹à¤¨à¥€, à¤†à¤°à¥‹à¤¨",
-    rent: 6500, deposit: 10000, area: "900 à¤µà¤°à¥à¤—à¤«à¥à¤Ÿ",
+    id: 1, type: "मकान", title: "प्रीमियम 2 BHK फैमिली मकान",
+    location: "सरस्वती कॉलोनी, आरोन",
+    rent: 6500, deposit: 10000, area: "900 वर्गफुट",
     beds: "2 BHK",
     image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000",
-    tag: "à¤²à¥‹à¤•à¤ªà¥à¤°à¤¿à¤¯"
+    tag: "लोकप्रिय"
   },
   {
-    id: 2, type: "à¤•à¤®à¤°à¤¾", title: "à¤¸à¥à¤‚à¤¦à¤° à¤«à¤°à¥à¤¨à¤¿à¤¶à¥à¤¡ à¤°à¥‚à¤®",
-    location: "à¤¬à¤¸ à¤¸à¥à¤Ÿà¥ˆà¤‚à¤¡ à¤•à¥‡ à¤ªà¤¾à¤¸, à¤†à¤°à¥‹à¤¨",
-    rent: 2500, deposit: 3000, area: "250 à¤µà¤°à¥à¤—à¤«à¥à¤Ÿ",
-    beds: "1 à¤•à¤®à¤°à¤¾",
+    id: 2, type: "कमरा", title: "सुंदर फर्निश्ड रूम",
+    location: "बस स्टैंड के पास, आरोन",
+    rent: 2500, deposit: 3000, area: "250 वर्गफुट",
+    beds: "1 कमरा",
     image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1000",
-    tag: "à¤¨à¤¯à¤¾"
+    tag: "नया"
   },
   {
-    id: 3, type: "à¤¦à¥à¤•à¤¾à¤¨", title: "à¤®à¥à¤–à¥à¤¯ à¤¬à¤¾à¤œà¤¾à¤° à¤®à¥‡à¤‚ à¤¶à¤¾à¤¨à¤¦à¤¾à¤° à¤¦à¥à¤•à¤¾à¤¨",
-    location: "à¤®à¥à¤–à¥à¤¯ à¤¬à¤¾à¤œà¤¾à¤°, à¤†à¤°à¥‹à¤¨",
-    rent: 5000, deposit: 10000, area: "200 à¤µà¤°à¥à¤—à¤«à¥à¤Ÿ",
-    beds: "à¤µà¥à¤¯à¤¾à¤µà¤¸à¤¾à¤¯à¤¿à¤•",
+    id: 3, type: "दुकान", title: "मुख्य बाजार में शानदार दुकान",
+    location: "मुख्य बाजार, आरोन",
+    rent: 5000, deposit: 10000, area: "200 वर्गफुट",
+    beds: "व्यावसायिक",
     image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000",
-    tag: "à¤¬à¤¾à¤œà¤¾à¤°"
+    tag: "बाजार"
   },
   {
-    id: 4, type: "à¤‘à¤«à¤¿à¤¸", title: "à¤†à¤§à¥à¤¨à¤¿à¤• à¤‘à¤«à¤¿à¤¸ à¤¸à¥à¤ªà¥‡à¤¸",
-    location: "à¤—à¥à¤¨à¤¾ à¤°à¥‹à¤¡, à¤†à¤°à¥‹à¤¨",
-    rent: 7000, deposit: 12000, area: "400 à¤µà¤°à¥à¤—à¤«à¥à¤Ÿ",
-    beds: "à¤‘à¤«à¤¿à¤¸",
+    id: 4, type: "ऑफिस", title: "आधुनिक ऑफिस स्पेस",
+    location: "गुना रोड, आरोन",
+    rent: 7000, deposit: 12000, area: "400 वर्गफुट",
+    beds: "ऑफिस",
     image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000",
-    tag: "à¤¨à¤¯à¤¾"
+    tag: "नया"
   },
   {
-    id: 5, type: "à¤®à¤•à¤¾à¤¨", title: "à¤–à¥à¤²à¤¾ à¤”à¤° à¤¸à¥à¤‚à¤¦à¤° à¤ªà¤°à¤¿à¤µà¤¾à¤°à¤¿à¤• à¤®à¤•à¤¾à¤¨",
-    location: "à¤†à¤°à¥‹à¤¨, à¤œà¤¿à¤²à¤¾ à¤—à¥à¤¨à¤¾",
-    rent: 8000, deposit: 15000, area: "1100 à¤µà¤°à¥à¤—à¤«à¥à¤Ÿ",
+    id: 5, type: "मकान", title: "खुला और सुंदर परिवारिक मकान",
+    location: "आरोन, जिला गुना",
+    rent: 8000, deposit: 15000, area: "1100 वर्गफुट",
     beds: "2 BHK",
     image: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1000",
-    tag: "à¤²à¥‹à¤•à¤ªà¥à¤°à¤¿à¤¯"
+    tag: "लोकप्रिय"
   },
   {
-    id: 6, type: "à¤•à¤®à¤°à¤¾", title: "à¤µà¤¿à¤¦à¥à¤¯à¤¾à¤°à¥à¤¥à¤¿à¤¯à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ à¤•à¤®à¤°à¤¾",
-    location: "à¤•à¥‰à¤²à¥‡à¤œ à¤•à¥‡ à¤ªà¤¾à¤¸, à¤†à¤°à¥‹à¤¨",
-    rent: 1500, deposit: 2000, area: "180 à¤µà¤°à¥à¤—à¤«à¥à¤Ÿ",
-    beds: "1 à¤•à¤®à¤°à¤¾",
+    id: 6, type: "कमरा", title: "विद्यार्थियों के लिए कमरा",
+    location: "कॉलेज के पास, आरोन",
+    rent: 1500, deposit: 2000, area: "180 वर्गफुट",
+    beds: "1 कमरा",
     image: "https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=1000",
-    tag: "à¤¬à¤œà¤Ÿ"
+    tag: "बजट"
   }
 ];
 
 const categories = [
-  { name: "à¤¸à¤­à¥€", icon: Home, desc: "à¤¸à¤­à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€" },
-  { name: "à¤•à¤®à¤°à¤¾", icon: BedDouble, desc: "à¤¸à¤¿à¤‚à¤—à¤² à¤°à¥‚à¤® à¤”à¤° PG" },
-  { name: "à¤®à¤•à¤¾à¤¨", icon: Building2, desc: "à¤ªà¤°à¤¿à¤µà¤¾à¤° à¤•à¥‡ à¤²à¤¿à¤ à¤®à¤•à¤¾à¤¨" },
-  { name: "à¤¦à¥à¤•à¤¾à¤¨", icon: Store, desc: "à¤µà¥à¤¯à¤¾à¤µà¤¸à¤¾à¤¯à¤¿à¤• à¤¦à¥à¤•à¤¾à¤¨" },
-  { name: "à¤‘à¤«à¤¿à¤¸", icon: Building, desc: "à¤‘à¤«à¤¿à¤¸ à¤”à¤° à¤—à¥‹à¤¦à¤¾à¤®" }
+  { name: "सभी", icon: Home, desc: "सभी प्रॉपर्टी" },
+  { name: "कमरा", icon: BedDouble, desc: "सिंगल रूम और PG" },
+  { name: "मकान", icon: Building2, desc: "परिवार के लिए मकान" },
+  { name: "दुकान", icon: Store, desc: "व्यावसायिक दुकान" },
+  { name: "ऑफिस", icon: Building, desc: "ऑफिस और गोदाम" }
 ];
 
 function App() {
@@ -87,22 +87,22 @@ function App() {
     };
     loadProperties();
   }, []);
-  const [category, setCategory] = useState("à¤¸à¤­à¥€");
+  const [category, setCategory] = useState("सभी");
   const [location, setLocation] = useState("");
   const [keyword, setKeyword] = useState("");
   const [minRent, setMinRent] = useState("0");
-  const [maxRent, setMaxRent] = useState("à¤¸à¤­à¥€");
+  const [maxRent, setMaxRent] = useState("सभी");
   const [favorites, setFavorites] = useState([]);
   const [mobileMenu, setMobileMenu] = useState(false);
 
   const filtered = properties.filter(p => {
-    const typeMatch = category === "à¤¸à¤­à¥€" || p.type === category;
+    const typeMatch = category === "सभी" || p.type === category;
     const searchText = `${p.title} ${p.location} ${p.type}`.toLowerCase();
     const keywordMatch = searchText.includes(keyword.toLowerCase());
     const locationMatch = !location.trim() ||
       p.location.toLowerCase().includes(location.toLowerCase());
     const minRentMatch = p.rent >= Number(minRent || 0);
-    const rentMatch = minRentMatch && (maxRent === "à¤¸à¤­à¥€" || p.rent <= Number(maxRent));
+    const rentMatch = minRentMatch && (maxRent === "सभी" || p.rent <= Number(maxRent));
     return typeMatch && keywordMatch && locationMatch && rentMatch;
   });
 
@@ -123,8 +123,8 @@ function App() {
       {/* Top bar */}
       <div className="topbar">
         <div className="wide-container topbar-inner">
-          <span><MapPin size={14}/> à¤†à¤°à¥‹à¤¨, à¤œà¤¿à¤²à¤¾ à¤—à¥à¤¨à¤¾, à¤®à¤§à¥à¤¯ à¤ªà¥à¤°à¤¦à¥‡à¤¶</span>
-          <span>à¤†à¤ªà¤•à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€, à¤†à¤ªà¤•à¥€ à¤ªà¤¸à¤‚à¤¦, à¤†à¤ªà¤•à¤¾ à¤¶à¤¹à¤°!</span>
+          <span><MapPin size={14}/> आरोन, जिला गुना, मध्य प्रदेश</span>
+          <span>आपकी प्रॉपर्टी, आपकी पसंद, आपका शहर!</span>
         </div>
       </div>
 
@@ -140,22 +140,22 @@ function App() {
           </a>
 
           <nav className={mobileMenu ? "nav-menu open" : "nav-menu"}>
-            <a href="#home" onClick={() => setMobileMenu(false)}>à¤¹à¥‹à¤®</a>
-            <a href="#categories" onClick={() => setMobileMenu(false)}>à¤•à¥ˆà¤Ÿà¥‡à¤—à¤°à¥€</a>
-            <a href="#properties" onClick={() => setMobileMenu(false)}>à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€</a>
-            <a href="#owners" onClick={() => setMobileMenu(false)}>à¤®à¤¾à¤²à¤¿à¤•à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤</a>
+            <a href="#home" onClick={() => setMobileMenu(false)}>होम</a>
+            <a href="#categories" onClick={() => setMobileMenu(false)}>कैटेगरी</a>
+            <a href="#properties" onClick={() => setMobileMenu(false)}>प्रॉपर्टी</a>
+            <a href="#owners" onClick={() => setMobileMenu(false)}>मालिकों के लिए</a>
+            <a href="#about" onClick={() => setMobileMenu(false)}>हमारे बारे में</a>
             <a href="/booking-status" onClick={() => setMobileMenu(false)}>Booking Status</a>
-            <a href="#about" onClick={() => setMobileMenu(false)}>à¤¹à¤®à¤¾à¤°à¥‡ à¤¬à¤¾à¤°à¥‡ à¤®à¥‡à¤‚</a>
-                      <a href="/login" className="mobile-action-login" onClick={() => setMobileMenu(false)}>à¤²à¥‰à¤—à¤¿à¤¨ / à¤°à¤œà¤¿à¤¸à¥à¤Ÿà¥à¤°à¥‡à¤¶à¤¨</a>
-            <a href="#owners" className="mobile-action-add" onClick={() => setMobileMenu(false)}>ï¼‹ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤œà¥‹à¤¡à¤¼à¥‡à¤‚</a></nav>
+                      <a href="/login" className="mobile-action-login" onClick={() => setMobileMenu(false)}>लॉगिन / रजिस्ट्रेशन</a>
+            <a href="#owners" className="mobile-action-add" onClick={() => setMobileMenu(false)}>＋ प्रॉपर्टी जोड़ें</a></nav>
 
           <div className="nav-buttons">
             <button className="nav-login" onClick={() => window.location.href = "/booking-status"}>Booking Status</button>
             <button className="nav-login" onClick={() => window.location.href = "/login"}>
-              à¤²à¥‰à¤—à¤¿à¤¨
+              लॉगिन
             </button>
             <button className="nav-add" onClick={() => scrollTo("owners")}>
-              <Plus size={17}/> à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤œà¥‹à¤¡à¤¼à¥‡à¤‚
+              <Plus size={17}/> प्रॉपर्टी जोड़ें
             </button>
           </div>
 
@@ -174,67 +174,67 @@ function App() {
               <Star size={14} fill="currentColor"/> ARYA RENT HOUSE
             </span>
             <h1>
-              à¤†à¤ªà¤•à¤¾ à¤¨à¤¯à¤¾ à¤˜à¤°,
+              आपका नया घर,
               <br/>
-              <span>à¤†à¤ªà¤•à¥€ à¤¨à¤ˆ à¤¶à¥à¤°à¥à¤†à¤¤à¥¤</span>
+              <span>आपकी नई शुरुआत।</span>
             </h1>
             <p>
-              à¤•à¤®à¤°à¤¾, à¤®à¤•à¤¾à¤¨, à¤¦à¥à¤•à¤¾à¤¨ à¤¯à¤¾ à¤‘à¤«à¤¿à¤¸ â€” à¤…à¤¬ à¤•à¤¿à¤°à¤¾à¤¯à¥‡ à¤•à¥€ à¤¤à¤²à¤¾à¤¶
-              à¤¹à¥‹à¤—à¥€ à¤†à¤¸à¤¾à¤¨à¥¤ à¤…à¤ªà¤¨à¥‡ à¤¶à¤¹à¤° à¤®à¥‡à¤‚ à¤¸à¤¹à¥€ à¤œà¤—à¤¹ à¤–à¥‹à¤œà¥‡à¤‚à¥¤
+              कमरा, मकान, दुकान या ऑफिस — अब किराये की तलाश
+              होगी आसान। अपने शहर में सही जगह खोजें।
             </p>
 
             <div className="hero-trust">
-              <span><ShieldCheck/> à¤¬à¥‡à¤¹à¤¤à¤° à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€</span>
-              <span><KeyRound/> à¤†à¤¸à¤¾à¤¨ à¤¸à¤‚à¤ªà¤°à¥à¤•</span>
+              <span><ShieldCheck/> बेहतर जानकारी</span>
+              <span><KeyRound/> आसान संपर्क</span>
             </div>
           </div>
 
           <div className="search-panel">
             <div className="search-title">
               <div>
-                <small>à¤…à¤ªà¤¨à¥€ à¤ªà¤¸à¤‚à¤¦ à¤•à¥€ à¤œà¤—à¤¹ à¤–à¥‹à¤œà¥‡à¤‚</small>
-                <h2>à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤¸à¤°à¥à¤š à¤•à¤°à¥‡à¤‚</h2>
+                <small>अपनी पसंद की जगह खोजें</small>
+                <h2>प्रॉपर्टी सर्च करें</h2>
               </div>
               <Search size={25}/>
             </div>
 
             <div className="search-inputs">
               <label className="search-control">
-                <span><MapPin size={17}/> à¤¶à¤¹à¤° à¤¯à¤¾ à¤²à¥‹à¤•à¥‡à¤¶à¤¨</span>
+                <span><MapPin size={17}/> शहर या लोकेशन</span>
                 <input value={location}
                   onChange={e => setLocation(e.target.value)}
-                  placeholder="à¤†à¤°à¥‹à¤¨, à¤—à¥à¤¨à¤¾..."/>
+                  placeholder="आरोन, गुना..."/>
               </label>
 
               <label className="search-control">
-                <span><Home size={17}/> à¤•à¥à¤¯à¤¾ à¤šà¤¾à¤¹à¤¿à¤?</span>
+                <span><Home size={17}/> क्या चाहिए?</span>
                 <select value={category} onChange={e => setCategory(e.target.value)}>
                   {categories.map(c => <option key={c.name}>{c.name}</option>)}
                 </select>
               </label>
 
               <label className="search-control">
-                <span>à¤…à¤§à¤¿à¤•à¤¤à¤® à¤•à¤¿à¤°à¤¾à¤¯à¤¾</span>
+                <span>अधिकतम किराया</span>
                 <select value={maxRent} onChange={e => setMaxRent(e.target.value)}>
-                  <option value="à¤¸à¤­à¥€">à¤•à¥‹à¤ˆ à¤­à¥€ à¤¬à¤œà¤Ÿ</option>
-                  <option value="2000">â‚¹2,000 à¤¤à¤•</option>
-                  <option value="5000">â‚¹5,000 à¤¤à¤•</option>
-                  <option value="10000">â‚¹10,000 à¤¤à¤•</option>
-                  <option value="20000">â‚¹20,000 à¤¤à¤•</option>
+                  <option value="सभी">कोई भी बजट</option>
+                  <option value="2000">₹2,000 तक</option>
+                  <option value="5000">₹5,000 तक</option>
+                  <option value="10000">₹10,000 तक</option>
+                  <option value="20000">₹20,000 तक</option>
                 </select>
               </label>
             </div>
 
             <button className="hero-search-btn" onClick={() => scrollTo("properties")}>
-              <Search size={20}/> à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤–à¥‹à¤œà¥‡à¤‚
+              <Search size={20}/> प्रॉपर्टी खोजें
             </button>
-            <div className="search-note">à¤…à¤ªà¤¨à¥€ à¤œà¤°à¥‚à¤°à¤¤ à¤•à¥‡ à¤…à¤¨à¥à¤¸à¤¾à¤° à¤¸à¤¹à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤šà¥à¤¨à¥‡à¤‚à¥¤</div>
+            <div className="search-note">अपनी जरूरत के अनुसार सही प्रॉपर्टी चुनें।</div>
           </div>
         </div>
         <div className="hero-bottom">
           <div className="wide-container hero-bottom-inner">
-            <span>à¤˜à¤° à¤¹à¥‹ à¤¯à¤¾ à¤¦à¥à¤•à¤¾à¤¨, à¤¤à¤²à¤¾à¤¶ à¤¯à¤¹à¥€à¤‚ à¤ªà¥‚à¤°à¥€ à¤¹à¥‹à¤—à¥€à¥¤</span>
-            <span>ARON â€¢ GUNA â€¢ MADHYA PRADESH</span>
+            <span>घर हो या दुकान, तलाश यहीं पूरी होगी।</span>
+            <span>ARON • GUNA • MADHYA PRADESH</span>
           </div>
         </div>
       </section>
@@ -245,12 +245,12 @@ function App() {
           <div className="section-head">
             <div>
               <span className="section-kicker">EXPLORE CATEGORIES</span>
-              <h2>à¤†à¤ª à¤•à¥à¤¯à¤¾ à¤•à¤¿à¤°à¤¾à¤¯à¥‡ à¤ªà¤° à¤¢à¥‚à¤à¤¢ à¤°à¤¹à¥‡ à¤¹à¥ˆà¤‚?</h2>
-              <p>à¤…à¤ªà¤¨à¥€ à¤œà¤°à¥‚à¤°à¤¤ à¤•à¥‡ à¤…à¤¨à¥à¤¸à¤¾à¤° à¤•à¥ˆà¤Ÿà¥‡à¤—à¤°à¥€ à¤šà¥à¤¨à¥‡à¤‚à¥¤</p>
+              <h2>आप क्या किराये पर ढूँढ रहे हैं?</h2>
+              <p>अपनी जरूरत के अनुसार कैटेगरी चुनें।</p>
             </div>
             <button className="text-link" onClick={() => {
-              setCategory("à¤¸à¤­à¥€"); scrollTo("properties");
-            }}>à¤¸à¤­à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ <ArrowRight size={17}/></button>
+              setCategory("सभी"); scrollTo("properties");
+            }}>सभी प्रॉपर्टी <ArrowRight size={17}/></button>
           </div>
 
           <div className="category-list">
@@ -264,7 +264,7 @@ function App() {
                     scrollTo("properties");
                   }}>
                   <span className="tile-icon"><Icon size={28}/></span>
-                  <strong>{c.name === "à¤¸à¤­à¥€" ? "à¤¸à¤­à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€" : c.name}</strong>
+                  <strong>{c.name === "सभी" ? "सभी प्रॉपर्टी" : c.name}</strong>
                   <small>{c.desc}</small>
                   <ArrowRight className="tile-arrow" size={18}/>
                 </button>
@@ -280,35 +280,35 @@ function App() {
           <div className="section-head">
             <div>
               <span className="section-kicker">FEATURED PROPERTIES</span>
-              <h2>à¤†à¤ªà¤•à¥‡ à¤¶à¤¹à¤° à¤•à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€</h2>
-              <p>à¤…à¤ªà¤¨à¥€ à¤ªà¤¸à¤‚à¤¦ à¤•à¥€ à¤œà¤—à¤¹ à¤–à¥‹à¤œà¥‡à¤‚ à¤”à¤° à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤¦à¥‡à¤–à¥‡à¤‚à¥¤</p>
+              <h2>आपके शहर की प्रॉपर्टी</h2>
+              <p>अपनी पसंद की जगह खोजें और जानकारी देखें।</p>
             </div>
-            <span className="result-count">{filtered.length} à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤®à¤¿à¤²à¥€à¤‚</span>
+            <span className="result-count">{filtered.length} प्रॉपर्टी मिलीं</span>
           </div>
 
           <div className="filter-bar">
-            <input placeholder="à¤¨à¤¾à¤® à¤¯à¤¾ à¤•à¥‰à¤²à¥‹à¤¨à¥€ à¤¸à¥‡ à¤–à¥‹à¤œà¥‡à¤‚..."
+            <input placeholder="नाम या कॉलोनी से खोजें..."
               value={keyword} onChange={e => setKeyword(e.target.value)}/>
             <select value={category} onChange={e => setCategory(e.target.value)}>
               {categories.map(c => <option key={c.name}>{c.name}</option>)}
             </select>
                         <select value={minRent} onChange={e => setMinRent(e.target.value)}>
-              <option value="0">à¤¨à¥à¤¯à¥‚à¤¨à¤¤à¤® à¤•à¤¿à¤°à¤¾à¤¯à¤¾</option>
-              <option value="1000">1,000 à¤¸à¥‡</option>
-              <option value="2000">2,000 à¤¸à¥‡</option>
-              <option value="5000">5,000 à¤¸à¥‡</option>
+              <option value="0">न्यूनतम किराया</option>
+              <option value="1000">1,000 से</option>
+              <option value="2000">2,000 से</option>
+              <option value="5000">5,000 से</option>
             </select>
             <select value={maxRent} onChange={e => setMaxRent(e.target.value)}>
-              <option value="à¤¸à¤­à¥€">à¤…à¤§à¤¿à¤•à¤¤à¤® à¤•à¤¿à¤°à¤¾à¤¯à¤¾</option>
-              <option value="2000">2,000 à¤¤à¤•</option>
-              <option value="5000">5,000 à¤¤à¤•</option>
-              <option value="10000">10,000 à¤¤à¤•</option>
-              <option value="15000">15,000 à¤¤à¤•</option>
-              <option value="20000">20,000 à¤¤à¤•</option>
+              <option value="सभी">अधिकतम किराया</option>
+              <option value="2000">2,000 तक</option>
+              <option value="5000">5,000 तक</option>
+              <option value="10000">10,000 तक</option>
+              <option value="15000">15,000 तक</option>
+              <option value="20000">20,000 तक</option>
             </select><button onClick={() => {
-              setKeyword(""); setCategory("à¤¸à¤­à¥€"); setMinRent("0"); setMaxRent("à¤¸à¤­à¥€");
+              setKeyword(""); setCategory("सभी"); setMinRent("0"); setMaxRent("सभी");
               setLocation("");
-            }}>à¤«à¤¿à¤²à¥à¤Ÿà¤° à¤¹à¤Ÿà¤¾à¤à¤</button>
+            }}>फिल्टर हटाएँ</button>
           </div>
 
           <div className="listing-grid">
@@ -333,14 +333,14 @@ function App() {
                   </div>
                   <div className="listing-price-row">
                     <div className="listing-price">
-                      <strong>â‚¹{p.rent.toLocaleString("en-IN")}</strong>
-                      <small>/ à¤®à¤¹à¥€à¤¨à¤¾</small>
+                      <strong>₹{p.rent.toLocaleString("en-IN")}</strong>
+                      <small>/ महीना</small>
                     </div>
                     <button className="details-btn" onClick={() => setSelectedProperty(p)}>
-                      à¤µà¤¿à¤µà¤°à¤£ à¤¦à¥‡à¤–à¥‡à¤‚ <ChevronRight size={16}/>
+                      विवरण देखें <ChevronRight size={16}/>
                     </button>
                   </div>
-                  <div className="deposit">à¤à¤¡à¤µà¤¾à¤‚à¤¸ à¤°à¤¾à¤¶à¤¿: â‚¹{p.deposit.toLocaleString("en-IN")}</div>
+                  <div className="deposit">एडवांस राशि: ₹{p.deposit.toLocaleString("en-IN")}</div>
                 </div>
               </article>
             ))}
@@ -349,11 +349,11 @@ function App() {
           {filtered.length === 0 && (
             <div className="no-results">
               <Search size={38}/>
-              <h3>à¤•à¥‹à¤ˆ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤¨à¤¹à¥€à¤‚ à¤®à¤¿à¤²à¥€</h3>
-              <p>à¤•à¥ƒà¤ªà¤¯à¤¾ à¤²à¥‹à¤•à¥‡à¤¶à¤¨ à¤¯à¤¾ à¤«à¤¿à¤²à¥à¤Ÿà¤° à¤¬à¤¦à¤²à¤•à¤° à¤«à¤¿à¤° à¤–à¥‹à¤œà¥‡à¤‚à¥¤</p>
+              <h3>कोई प्रॉपर्टी नहीं मिली</h3>
+              <p>कृपया लोकेशन या फिल्टर बदलकर फिर खोजें।</p>
               <button onClick={() => {
-                setKeyword(""); setCategory("à¤¸à¤­à¥€"); setMinRent("0"); setMaxRent("à¤¸à¤­à¥€");
-              }}>à¤¸à¤­à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤¦à¥‡à¤–à¥‡à¤‚</button>
+                setKeyword(""); setCategory("सभी"); setMinRent("0"); setMaxRent("सभी");
+              }}>सभी प्रॉपर्टी देखें</button>
             </div>
           )}
         </div>
@@ -364,10 +364,10 @@ function App() {
         <div className="wide-container owner-banner">
           <div className="owner-text">
             <span className="section-kicker">FOR PROPERTY OWNERS</span>
-            <h2>à¤†à¤ªà¤•à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤–à¤¾à¤²à¥€ à¤¹à¥ˆ?</h2>
-            <p>à¤…à¤ªà¤¨à¥‡ à¤•à¤®à¤°à¥‡, à¤®à¤•à¤¾à¤¨ à¤¯à¤¾ à¤¦à¥à¤•à¤¾à¤¨ à¤•à¥‹ Arya Rent House à¤ªà¤° à¤²à¤¿à¤¸à¥à¤Ÿ à¤•à¤°à¥‡à¤‚ à¤”à¤° à¤¨à¤ à¤•à¤¿à¤°à¤¾à¤¯à¥‡à¤¦à¤¾à¤°à¥‹à¤‚ à¤¤à¤• à¤ªà¤¹à¥à¤à¤šà¥‡à¤‚à¥¤</p>
+            <h2>आपकी प्रॉपर्टी खाली है?</h2>
+            <p>अपने कमरे, मकान या दुकान को Arya Rent House पर लिस्ट करें और नए किरायेदारों तक पहुँचें।</p>
             <button onClick={() => window.location.href = "/login"}>
-              <Plus size={18}/> à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤²à¤¿à¤¸à¥à¤Ÿ à¤•à¤°à¥‡à¤‚
+              <Plus size={18}/> प्रॉपर्टी लिस्ट करें
             </button>
           </div>
           <div className="owner-graphic">
@@ -383,15 +383,15 @@ function App() {
           <div className="section-head centered">
             <div>
               <span className="section-kicker">WHY ARYA RENT HOUSE</span>
-              <h2>à¤•à¤¿à¤°à¤¾à¤¯à¥‡ à¤•à¥€ à¤¤à¤²à¤¾à¤¶ à¤…à¤¬ à¤†à¤¸à¤¾à¤¨</h2>
-              <p>à¤®à¤¾à¤²à¤¿à¤• à¤”à¤° à¤•à¤¿à¤°à¤¾à¤¯à¥‡à¤¦à¤¾à¤° à¤•à¥‹ à¤à¤• à¤¹à¥€ à¤ªà¥à¤²à¥‡à¤Ÿà¤«à¥‰à¤°à¥à¤® à¤ªà¤° à¤œà¥‹à¤¡à¤¼à¤¨à¥‡ à¤•à¤¾ à¤ªà¥à¤°à¤¯à¤¾à¤¸à¥¤</p>
+              <h2>किराये की तलाश अब आसान</h2>
+              <p>मालिक और किरायेदार को एक ही प्लेटफॉर्म पर जोड़ने का प्रयास।</p>
             </div>
           </div>
           <div className="benefit-grid">
-            <div><ShieldCheck/><h3>à¤¬à¥‡à¤¹à¤¤à¤° à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€</h3><p>à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤•à¥€ à¤œà¤¾à¤¨à¤•à¤¾à¤°à¥€ à¤”à¤° à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨ à¤•à¥€ à¤µà¥à¤¯à¤µà¤¸à¥à¤¥à¤¾à¥¤</p></div>
-            <div><Search/><h3>à¤†à¤¸à¤¾à¤¨ à¤–à¥‹à¤œ</h3><p>à¤²à¥‹à¤•à¥‡à¤¶à¤¨ à¤”à¤° à¤¬à¤œà¤Ÿ à¤•à¥‡ à¤…à¤¨à¥à¤¸à¤¾à¤° à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤–à¥‹à¤œà¥‡à¤‚à¥¤</p></div>
-            <div><Phone/><h3>à¤¸à¥€à¤§à¤¾ à¤¸à¤‚à¤ªà¤°à¥à¤•</h3><p>à¤®à¤¾à¤²à¤¿à¤• à¤¯à¤¾ à¤…à¤§à¤¿à¤•à¥ƒà¤¤ à¤à¤œà¥‡à¤‚à¤Ÿ à¤¸à¥‡ à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤°à¥‡à¤‚à¥¤</p></div>
-            <div><Heart/><h3>à¤ªà¤¸à¤‚à¤¦à¥€à¤¦à¤¾ à¤²à¤¿à¤¸à¥à¤Ÿà¤¿à¤‚à¤—</h3><p>à¤…à¤ªà¤¨à¥€ à¤ªà¤¸à¤‚à¤¦ à¤•à¥€ à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤¸à¥‡à¤µ à¤•à¤°à¥‡à¤‚à¥¤</p></div>
+            <div><ShieldCheck/><h3>बेहतर जानकारी</h3><p>प्रॉपर्टी की जानकारी और सत्यापन की व्यवस्था।</p></div>
+            <div><Search/><h3>आसान खोज</h3><p>लोकेशन और बजट के अनुसार प्रॉपर्टी खोजें।</p></div>
+            <div><Phone/><h3>सीधा संपर्क</h3><p>मालिक या अधिकृत एजेंट से संपर्क करें।</p></div>
+            <div><Heart/><h3>पसंदीदा लिस्टिंग</h3><p>अपनी पसंद की प्रॉपर्टी सेव करें।</p></div>
           </div>
         </div>
       </section>
@@ -401,13 +401,13 @@ function App() {
         <div className="wide-container login-banner">
           <div>
             <span className="section-kicker">JOIN ARYA RENT HOUSE</span>
-            <h2>à¤†à¤œ à¤¹à¥€ à¤œà¥à¤¡à¤¼à¥‡à¤‚ à¤¹à¤®à¤¾à¤°à¥‡ à¤ªà¥à¤²à¥‡à¤Ÿà¤«à¥‰à¤°à¥à¤® à¤¸à¥‡</h2>
-            <p>à¤®à¤•à¤¾à¤¨ à¤®à¤¾à¤²à¤¿à¤•, à¤•à¤¿à¤°à¤¾à¤¯à¥‡à¤¦à¤¾à¤° à¤”à¤° à¤à¤œà¥‡à¤‚à¤Ÿ à¤•à¥‡ à¤²à¤¿à¤ à¤…à¤²à¤— à¤¸à¥à¤µà¤¿à¤§à¤¾à¤à¤à¥¤</p>
+            <h2>आज ही जुड़ें हमारे प्लेटफॉर्म से</h2>
+            <p>मकान मालिक, किरायेदार और एजेंट के लिए अलग सुविधाएँ।</p>
           </div>
           <div className="login-roles">
-            <span>à¤®à¤•à¤¾à¤¨ à¤®à¤¾à¤²à¤¿à¤•</span>
-            <span>à¤•à¤¿à¤°à¤¾à¤¯à¥‡à¤¦à¤¾à¤°</span>
-            <span>à¤à¤œà¥‡à¤‚à¤Ÿ</span>
+            <span>मकान मालिक</span>
+            <span>किरायेदार</span>
+            <span>एजेंट</span>
           </div>
         </div>
       </section>
@@ -423,23 +423,23 @@ function App() {
                 <small>FIND YOUR PERFECT SPACE</small>
               </div>
             </a>
-            <p className="footer-description">à¤•à¤¿à¤°à¤¾à¤¯à¥‡ à¤•à¤¾ à¤•à¤®à¤°à¤¾, à¤®à¤•à¤¾à¤¨, à¤¦à¥à¤•à¤¾à¤¨ à¤”à¤° à¤‘à¤«à¤¿à¤¸ à¤–à¥‹à¤œà¤¨à¥‡ à¤•à¤¾ à¤†à¤ªà¤•à¤¾ à¤…à¤ªà¤¨à¤¾ à¤ªà¥à¤²à¥‡à¤Ÿà¤«à¥‰à¤°à¥à¤®à¥¤</p>
+            <p className="footer-description">किराये का कमरा, मकान, दुकान और ऑफिस खोजने का आपका अपना प्लेटफॉर्म।</p>
           </div>
           <div>
             <h3>Quick Links</h3>
-            <a href="#home">à¤¹à¥‹à¤®</a>
-            <a href="#categories">à¤•à¥ˆà¤Ÿà¥‡à¤—à¤°à¥€</a>
-            <a href="#properties">à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤–à¥‹à¤œà¥‡à¤‚</a>
+            <a href="#home">होम</a>
+            <a href="#categories">कैटेगरी</a>
+            <a href="#properties">प्रॉपर्टी खोजें</a>
           </div>
           <div>
-            <h3>à¤¹à¤®à¤¸à¥‡ à¤œà¥à¤¡à¤¼à¥‡à¤‚</h3>
-            <a href="#owners">à¤ªà¥à¤°à¥‰à¤ªà¤°à¥à¤Ÿà¥€ à¤²à¤¿à¤¸à¥à¤Ÿ à¤•à¤°à¥‡à¤‚</a>
-            <a href="#login-info">à¤²à¥‰à¤—à¤¿à¤¨ / à¤°à¤œà¤¿à¤¸à¥à¤Ÿà¥à¤°à¥‡à¤¶à¤¨</a>
-            <p>à¤†à¤°à¥‹à¤¨, à¤œà¤¿à¤²à¤¾ à¤—à¥à¤¨à¤¾, à¤®à¤§à¥à¤¯ à¤ªà¥à¤°à¤¦à¥‡à¤¶</p>
+            <h3>हमसे जुड़ें</h3>
+            <a href="#owners">प्रॉपर्टी लिस्ट करें</a>
+            <a href="#login-info">लॉगिन / रजिस्ट्रेशन</a>
+            <p>आरोन, जिला गुना, मध्य प्रदेश</p>
           </div>
         </div>
         <div className="footer-bottom">
-          Â© 2026 Arya Rent House. All Rights Reserved.
+          © 2026 Arya Rent House. All Rights Reserved.
         </div>
       </footer>
             {selectedProperty && (
@@ -449,7 +449,7 @@ function App() {
               className="property-modal-close"
               onClick={() => setSelectedProperty(null)}
             >
-              Ã—
+              ×
             </button>
 
             <div className="property-modal-gallery">
@@ -464,22 +464,22 @@ function App() {
             <div className="property-modal-content">
               <h2>{selectedProperty.title}</h2>
               <p>{selectedProperty.location}</p>
-              <h3>â‚¹{selectedProperty.rent?.toLocaleString("en-IN")} / à¤®à¤¹à¥€à¤¨à¤¾</h3>
-              <p>à¤à¤¡à¤µà¤¾à¤‚à¤¸: â‚¹{selectedProperty.deposit?.toLocaleString("en-IN")}</p>
-              <p>à¤•à¥à¤·à¥‡à¤¤à¥à¤°à¤«à¤²: {selectedProperty.area || "à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚"}</p>
-              <p>{selectedProperty.description || "à¤…à¤¤à¤¿à¤°à¤¿à¤•à¥à¤¤ à¤µà¤¿à¤µà¤°à¤£ à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤"}</p>
+              <h3>₹{selectedProperty.rent?.toLocaleString("en-IN")} / महीना</h3>
+              <p>एडवांस: ₹{selectedProperty.deposit?.toLocaleString("en-IN")}</p>
+              <p>क्षेत्रफल: {selectedProperty.area || "उपलब्ध नहीं"}</p>
+              <p>{selectedProperty.description || "अतिरिक्त विवरण उपलब्ध नहीं है।"}</p>
 
               {selectedProperty.phone && (
                 <div className="property-modal-actions">
                   <a href={`tel:${selectedProperty.phone}`}>
-                    <Phone size={18} /> à¤•à¥‰à¤² à¤•à¤°à¥‡à¤‚
+                    <Phone size={18} /> कॉल करें
                   </a>
                   <a
                     href={`https://wa.me/91${String(selectedProperty.phone).replace(/\D/g, "").slice(-10)}`}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    WhatsApp à¤ªà¤° à¤¸à¤‚à¤ªà¤°à¥à¤• à¤•à¤°à¥‡à¤‚
+                    WhatsApp पर संपर्क करें
                   </a>
                 </div>
               )}
@@ -518,7 +518,7 @@ function App() {
                   const timeLabel = { morning: "\u0938\u0941\u092C\u0939", afternoon: "\u0926\u094B\u092A\u0939\u0930", evening: "\u0936\u093E\u092E" }[visitTime] || visitTime;
                   const message = `\u0928\u092E\u0938\u094D\u0924\u0947, \u092E\u0948\u0902 ${visitName} \u0939\u0942\u0901\u0964 ${selectedProperty.title} \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0935\u093F\u091C\u093C\u093F\u091F \u092C\u0941\u0915 \u0915\u0930\u0928\u093E \u091A\u093E\u0939\u0924\u093E/\u091A\u093E\u0939\u0924\u0940 \u0939\u0942\u0901\u0964 \u092E\u0947\u0930\u093E \u092E\u094B\u092C\u093E\u0907\u0932: ${customerPhone}, \u0924\u093E\u0930\u0940\u0916: ${visitDate}, \u0938\u092E\u092F: ${timeLabel}\u0964 Booking ID: ${bookingId}`;
                   if (whatsappWindow) whatsappWindow.location.href = `https://wa.me/91${ownerPhone}?text=${encodeURIComponent(message)}`;
-                  alert("à¤¬à¥à¤•à¤¿à¤‚à¤— à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• à¤¸à¥‡à¤µ à¤¹à¥‹ à¤—à¤ˆà¥¤ à¤†à¤ªà¤•à¥€ Booking ID: " + bookingId);
+                  alert("बुकिंग सफलतापूर्वक सेव हो गई। आपकी Booking ID: " + bookingId);
                 }} style={{width:"100%",padding:"13px",background:"#087443",color:"#fff",border:"none",borderRadius:"8px",fontWeight:"700",cursor:"pointer"}}>{"WhatsApp \u092A\u0930 \u0935\u093F\u091C\u093C\u093F\u091F \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u092D\u0947\u091C\u0947\u0902"}</button>
               </div>
             </div>
@@ -527,15 +527,15 @@ function App() {
       )}
       {showPhotoViewer && selectedProperty && (
         <div className="photo-viewer-overlay" onClick={() => setShowPhotoViewer(false)}>
-          <button className="photo-viewer-close" onClick={() => setShowPhotoViewer(false)}>Ã—</button>
-          <button className="photo-viewer-prev" onClick={(e) => { e.stopPropagation(); setSelectedPhotoIndex(i => (i - 1 + (selectedProperty.images?.length || 1)) % (selectedProperty.images?.length || 1)); }}>â®</button>
+          <button className="photo-viewer-close" onClick={() => setShowPhotoViewer(false)}>×</button>
+          <button className="photo-viewer-prev" onClick={(e) => { e.stopPropagation(); setSelectedPhotoIndex(i => (i - 1 + (selectedProperty.images?.length || 1)) % (selectedProperty.images?.length || 1)); }}>❮</button>
           <img
             className="photo-viewer-image"
             src={(selectedProperty.images?.length ? selectedProperty.images : [selectedProperty.image])[selectedPhotoIndex]}
             onClick={(e) => e.stopPropagation()}
             alt="Property photo"
           />
-          <button className="photo-viewer-next" onClick={(e) => { e.stopPropagation(); setSelectedPhotoIndex(i => (i + 1) % (selectedProperty.images?.length || 1)); }}>â¯</button>
+          <button className="photo-viewer-next" onClick={(e) => { e.stopPropagation(); setSelectedPhotoIndex(i => (i + 1) % (selectedProperty.images?.length || 1)); }}>❯</button>
           <div className="photo-viewer-count">{selectedPhotoIndex + 1} / {selectedProperty.images?.length || 1}</div>
         </div>
       )}
@@ -544,6 +544,4 @@ function App() {
 }
 
 export default App;
-
-
 
