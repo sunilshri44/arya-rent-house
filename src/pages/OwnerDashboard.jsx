@@ -511,7 +511,69 @@ export default function OwnerDashboard() {
             </div>
           )}
         </section>
+        
+        {/* RENT_REQUEST_HISTORY_SECTION */}
         <section className="owner-list-card">
+          <div className="owner-list-heading">
+            <h2>Rent Request History / किराया अनुरोध इतिहास</h2>
+            <strong>{rentRequests.length} Requests</strong>
+          </div>
+
+          <div className="booking-summary-grid">
+            <div className="booking-summary total">
+              <strong>{rentRequests.length}</strong>
+              <span>Total Requests</span>
+            </div>
+            <div className="booking-summary pending">
+              <strong>{rentRequests.filter(r => r.request_status === "pending").length}</strong>
+              <span>Pending</span>
+            </div>
+            <div className="booking-summary confirmed">
+              <strong>{rentRequests.filter(r => r.request_status === "approved").length}</strong>
+              <span>Approved</span>
+            </div>
+            <div className="booking-summary completed">
+              <strong>{rentRequests.filter(r => r.request_status === "rejected").length}</strong>
+              <span>Rejected</span>
+            </div>
+          </div>
+
+          {rentRequests.length === 0 ? (
+            <p className="owner-no-list">अभी कोई किराया अनुरोध नहीं है।</p>
+          ) : (
+            <div className="owner-property-list">
+              {[...rentRequests]
+                .sort((a, b) => new Date(b.requested_at) - new Date(a.requested_at))
+                .map(r => {
+                  const property = properties.find(p => p.id === r.property_id);
+                  const statusColor =
+                    r.request_status === "approved" ? "#16834b" :
+                    r.request_status === "rejected" ? "#dc2626" : "#b7791f";
+
+                  return (
+                    <article key={r.id} className="owner-property-item">
+                      <div>
+                        <strong>{property?.title || "Property"}</strong>
+                        <p>Request Date: {r.requested_at ? new Date(r.requested_at).toLocaleString("en-IN") : "-"}</p>
+                        <p>Admin Decision Date: {r.reviewed_at ? new Date(r.reviewed_at).toLocaleString("en-IN") : "Waiting for admin"}</p>
+                      </div>
+                      <span style={{
+                        background: statusColor,
+                        color: "#fff",
+                        padding: "7px 12px",
+                        borderRadius: "20px",
+                        fontWeight: "700"
+                      }}>
+                        {r.request_status.toUpperCase()}
+                      </span>
+                    </article>
+                  );
+                })}
+            </div>
+          )}
+        </section>
+
+<section className="owner-list-card">
           <div className="owner-list-heading">
             <h2>मेरी बुकिंग / My Bookings</h2>
             <strong>{visits.length} बुकिंग</strong>
