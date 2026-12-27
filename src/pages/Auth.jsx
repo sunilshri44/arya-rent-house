@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { Home, User, Mail, Phone, Lock, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -30,6 +30,23 @@ export default function Auth() {
     }
   }
 
+  async function handleForgotPassword() {
+    setMessage("");
+    if (!email.trim()) {
+      setMessage("पहले अपना Registered Email भरें।");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`
+    });
+    setLoading(false);
+    if (error) {
+      setMessage("Reset Link भेजने में समस्या: " + error.message);
+    } else {
+      setMessage("यदि यह Registered Email है, तो Password Reset Link भेज दिया गया है। अपना Inbox और Spam Folder देखें।");
+    }
+  }
   async function handleSubmit(e) {
     e.preventDefault();
     setMessage("");
@@ -141,6 +158,14 @@ export default function Auth() {
               onChange={e => setPassword(e.target.value)}
               placeholder="कम से कम 6 अक्षर" minLength={6} required/>
           </div>
+
+          {mode === "login" && (
+            <button type="button" onClick={handleForgotPassword}
+              disabled={loading}
+              style={{background:"none",border:"none",color:"#087443",cursor:"pointer",padding:"10px 0",fontWeight:"600"}}>
+              पासवर्ड भूल गए?
+            </button>
+          )}
 
           {message && <div className="auth-message">{message}</div>}
 
