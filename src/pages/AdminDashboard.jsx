@@ -13,6 +13,7 @@ export default function AdminDashboard() {
   const [properties, setProperties] = useState([]);
   const [profiles, setProfiles] = useState([]);
   const [visits, setVisits] = useState([]);
+  const [rentRequests, setRentRequests] = useState([]);
   const [visitLoading, setVisitLoading] = useState(false);
   const [visitUpdatingId, setVisitUpdatingId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,13 +49,15 @@ export default function AdminDashboard() {
       return;
     }
 
-    const [propertyResult, profileResult, visitResult] = await Promise.all([
+    const [propertyResult, profileResult, visitResult, rentRequestResult] = await Promise.all([
       supabase.from("properties").select("*")
         .order("created_at", { ascending: false }),
       supabase.from("profiles").select("*")
         .order("created_at", { ascending: false }),
       supabase.from("property_visits").select("*")
-        .order("created_at", { ascending: false })
+        .order("created_at", { ascending: false }),
+      supabase.from("property_rent_requests").select("*")
+        .order("requested_at", { ascending: false })
     ]);
 
     if (propertyResult.error) {
@@ -73,6 +76,12 @@ export default function AdminDashboard() {
       setMessage(visitResult.error.message);
     } else {
       setVisits(visitResult.data || []);
+    }
+
+    if (rentRequestResult.error) {
+      setMessage(rentRequestResult.error.message);
+    } else {
+      setRentRequests(rentRequestResult.data || []);
     }
 
     setLoading(false);
@@ -98,6 +107,48 @@ export default function AdminDashboard() {
 
     setVisitUpdatingId(null);
   }
+  async function approveRentRequest(id) {
+    setUpdatingId(id);
+    setMessage("");
+
+    const { error } = await supabase.rpc("approve_property_rent_request", {
+      p_request_id: id
+    });
+
+    if (error) {
+      setMessage("Approval failed: " + error.message);
+    } else {
+      setMessage("Property marked as rented successfully!");
+      await loadAdmin(false);
+    }
+
+    setUpdatingId(null);
+  }
+
+  async function rejectRentRequest(id) {
+    setUpdatingId(id);
+    setMessage("");
+
+    const { error } = await supabase
+      .from("property_rent_requests")
+      .update({
+        request_status: "rejected",
+        reviewed_at: new Date().toISOString(),
+        reviewed_by: user.id
+      })
+      .eq("id", id)
+      .eq("request_status", "pending");
+
+    if (error) {
+      setMessage("Rejection failed: " + error.message);
+    } else {
+      setMessage("Rent request rejected.");
+      await loadAdmin(false);
+    }
+
+    setUpdatingId(null);
+  }
+
   async function updateStatus(id, status) {
     setUpdatingId(id);
     setMessage("");
@@ -367,6 +418,20 @@ export default function AdminDashboard() {
                 >
                   <XCircle size={16} /> Reject
                 </button>
+
+                {p.status === "rented" && (
+                  <button
+                    disabled={updatingId === p.id}
+                    onClick={() => updateStatus(p.id, "available")}
+                    style={{
+                      ...buttonStyle,
+                      background: "#16834b"
+                    }}
+                  >
+                    <CheckCircle size={16} />
+                    {updatingId === p.id ? "Please wait..." : "Mark as Available"}
+                  </button>
+                )}
               </div>
             </article>
           ))}
@@ -386,6 +451,51 @@ export default function AdminDashboard() {
             </div>
           ))}
         </section>
+
+        <section style={{ ...cardStyle, marginTop: 20 }}>
+          <h2>Rent Requests / किराये के अनुरोध</h2>
+          <p>Total Requests: {rentRequests.length}</p>
+
+          {rentRequests.length === 0 ? (
+            <p>No rent requests available.</p>
+          ) : rentRequests.map(r => {
+            const property = properties.find(p => p.id === r.property_id);
+            return (
+              <div key={r.id} style={{
+                padding: 16,
+                marginTop: 12,
+                border: "1px solid #ddd",
+                borderRadius: 10
+              }}>
+                <h3>{property?.title || "Property"}</h3>
+                <p>Address: {property?.address || "Not available"}</p>
+                <p>Owner ID: {r.owner_id}</p>
+                <p>Request Status: <b>{r.request_status}</b></p>
+                <p>Requested: {new Date(r.requested_at).toLocaleString("en-IN")}</p>
+
+                {r.request_status === "pending" && (
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button
+                      disabled={updatingId === r.id}
+                      onClick={() => approveRentRequest(r.id)}
+                      style={{ ...buttonStyle, background: "#15803d", color: "#fff" }}
+                    >
+                      Approve - किराये पर दें
+                    </button>
+                    <button
+                      disabled={updatingId === r.id}
+                      onClick={() => rejectRentRequest(r.id)}
+                      style={{ ...buttonStyle, background: "#dc2626", color: "#fff" }}
+                    >
+                      Reject - अस्वीकार
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </section>
+
               <section style={{ ...cardStyle, marginTop: 20 }}><h2>Booking Management</h2><p>Total Bookings: {visits.length}</p>{visits.map(v => <div key={v.id} style={{ padding: 15, marginTop: 10, border: "1px solid #ddd", borderRadius: 8 }}><h3>{v.customer_name}</h3><p>Mobile: {v.customer_phone}</p><p>Property: {v.property_title}</p><p>Date: {v.visit_date} | Time: {v.visit_time}</p><p>Status: {v.status}</p><a href={`tel:${v.customer_phone}`} style={buttonStyle}>Call</a> <a href={`https://wa.me/91${v.customer_phone}`} target="_blank" rel="noreferrer" style={buttonStyle}>WhatsApp</a> <select value={v.status} disabled={visitUpdatingId === v.id} onChange={e => updateVisitStatus(v.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>)}</section>
 </main>
     </div>

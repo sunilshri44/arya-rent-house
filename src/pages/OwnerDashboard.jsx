@@ -13,6 +13,8 @@ export default function OwnerDashboard() {
   const [bookingStatusFilter, setBookingStatusFilter] = useState('all');
   const [bookingDateFilter, setBookingDateFilter] = useState('');
   const [visitUpdatingId, setVisitUpdatingId] = useState(null);
+  const [rentRequests, setRentRequests] = useState([]);
+  const [rentRequestSavingId, setRentRequestSavingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -113,6 +115,17 @@ export default function OwnerDashboard() {
 
     setProperties(data || []);
 
+    const { data: requestData, error: requestError } = await supabase
+      .from("property_rent_requests")
+      .select("*")
+      .eq("owner_id", ownerId);
+
+    if (requestError) {
+      setMessage(requestError.message);
+    } else {
+      setRentRequests(requestData || []);
+    }
+
     const propertyIds = (data || []).map(p => p.id);
     if (propertyIds.length === 0) {
       setVisits([]);
@@ -127,6 +140,49 @@ export default function OwnerDashboard() {
     }
   }
 
+  async function handleForgotPassword() {
+    setMessage("");
+    if (!email.trim()) {
+      setMessage("पहले अपना Registered Email भरें।");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`
+    });
+    setLoading(false);
+    if (error) {
+      setMessage("Reset Link भेजने में समस्या: " + error.message);
+    } else {
+      setMessage("यदि यह Registered Email है, तो Password Reset Link भेज दिया गया है। अपना Inbox और Spam Folder देखें।");
+    }
+  }
+  async function handleForgotPassword() {
+    setMessage("");
+    if (!email.trim()) {
+      setMessage("पहले अपना Registered Email भरें।");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`
+    });
+    setLoading(false);
+    if (error) {
+      setMessage("Reset Link भेजने में समस्या: " + error.message);
+    } else {
+      setMessage("यदि यह Registered Email है, तो Password Reset Link भेज दिया गया है। अपना Inbox और Spam Folder देखें।");
+    }
+  }
+  async function requestPropertyRented(property) {
+    if (rentRequests.some(r => r.property_id === property.id && r.request_status === "pending")) return;
+    if (!window.confirm("Submit request to mark this property as rented?")) return;
+    setRentRequestSavingId(property.id);
+    const { data, error } = await supabase.from("property_rent_requests").insert({ property_id: property.id, owner_id: user.id }).select().single();
+    if (error) setMessage("Request failed: " + error.message);
+    else { setRentRequests(prev => [data, ...prev]); setMessage("Request sent to admin for approval."); }
+    setRentRequestSavingId(null);
+  }
   async function updateVisitStatus(id, status) {
     setVisitUpdatingId(id);
     setMessage("");
@@ -430,6 +486,26 @@ export default function OwnerDashboard() {
                      p.status === "available" ? "उपलब्ध" :
                      p.status === "rented" ? "किराये पर" : "अस्वीकृत"}
                   </span>
+                                    {p.status === "available" && (
+                    <button
+                      type="button"
+                      disabled={
+                        rentRequestSavingId === p.id ||
+                        rentRequests.some(
+                          r => r.property_id === p.id && r.request_status === "pending"
+                        )
+                      }
+                      onClick={() => requestPropertyRented(p)}
+                    >
+                      {rentRequestSavingId === p.id
+                        ? "कृपया प्रतीक्षा करें..."
+                        : rentRequests.some(
+                            r => r.property_id === p.id && r.request_status === "pending"
+                          )
+                          ? "अनुरोध लंबित"
+                          : "किराये पर दें"}
+                    </button>
+                  )}
                 </article>
               ))}
             </div>
