@@ -48,6 +48,43 @@ export default function OwnerDashboard() {
   useEffect(() => {
     if (!user || properties.length === 0) return;
 
+
+    const rentChannel = supabase
+      .channel("owner-rent-request-status-" + user.id)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "property_rent_requests",
+          filter: "owner_id=eq." + user.id
+        },
+        payload => {
+          const updatedRequest = payload.new;
+
+          setRentRequests(prev =>
+            prev.map(request =>
+              request.id === updatedRequest.id
+                ? { ...request, ...updatedRequest }
+                : request
+            )
+          );
+
+          if (updatedRequest.request_status === "approved") {
+            setNotification(
+              "Rent Request Approved: Admin ने आपका अनुरोध स्वीकार कर लिया है।"
+            );
+          } else if (updatedRequest.request_status === "rejected") {
+            setNotification(
+              "Rent Request Rejected: Admin ने आपका अनुरोध अस्वीकार कर दिया है।"
+            );
+          }
+
+          loadProperties(user.id);
+        }
+      )
+      .subscribe();
+
     const channel = supabase.channel("owner-visits-" + user.id);
 
     properties.forEach(property => {
@@ -70,6 +107,7 @@ export default function OwnerDashboard() {
     channel.subscribe();
 
     return () => {
+      supabase.removeChannel(rentChannel);
       supabase.removeChannel(channel);
     };
   }, [user, properties]);
