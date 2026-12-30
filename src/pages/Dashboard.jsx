@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Home, LogOut, UserCircle, Search, MapPin, Heart,
   Building2, BedDouble, Store, BriefcaseBusiness,
-  Languages, Phone, RefreshCw, KeyRound
+  Languages, Phone, RefreshCw, KeyRound, Trees, Warehouse
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -19,8 +19,12 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [city, setCity] = useState("Aron");
   const [type, setType] = useState("all");
+  const [listingType, setListingType] = useState("rent");
   const [maxRent, setMaxRent] = useState("");
+  const [maxSalePrice, setMaxSalePrice] = useState("");
   const [favorites, setFavorites] = useState([]);
+  const [inquirySavingId, setInquirySavingId] = useState(null);
+  const [inquiryNotice, setInquiryNotice] = useState("");
 
   const hi = lang === "hi";
 
@@ -60,7 +64,7 @@ export default function Dashboard() {
       }
 
       const { data: list, error: propertyError } = await supabase
-        .from("properties")
+        .from("public_properties")
         .select("*")
         .eq("status", "available")
         .eq("is_verified", true)
@@ -75,6 +79,33 @@ export default function Dashboard() {
     }
   }
 
+  async function submitBuyInquiry(property) {
+    if (!user?.id) return;
+    if (!profile?.phone) {
+      setInquiryNotice("Please add your mobile number in your profile first.");
+      return;
+    }
+    setInquirySavingId(property.id);
+    setInquiryNotice("");
+    const { error } = await supabase.from("property_inquiries").insert({
+      property_id: property.id,
+      owner_id: property.owner_id,
+      customer_id: user.id,
+      customer_name: profile.full_name || user.email?.split("@")[0] || "Customer",
+      customer_phone: profile.phone,
+      message: "Interested in buying " + property.title + " in " + property.city
+    });
+    if (error) setInquiryNotice("Inquiry failed: " + error.message);
+    else setInquiryNotice("Your buying inquiry has been submitted successfully.");
+    setInquirySavingId(null);
+  }
+  async function submitContactRequest(property) {
+    if (!user?.id || !profile?.phone) { setInquiryNotice("Please add your mobile number in your profile first."); return; }
+    setInquirySavingId(property.id); setInquiryNotice("");
+    const { error } = await supabase.from("property_contact_requests").insert({ property_id: property.id, owner_id: property.owner_id, customer_id: user.id, customer_name: profile.full_name || "Customer", customer_phone: profile.phone, message: "Interested in " + property.title + " in " + property.city });
+    setInquiryNotice(error ? "Contact request failed: " + error.message : "Your contact request has been sent to the owner.");
+    setInquirySavingId(null);
+  }
   async function logout() {
     await supabase.auth.signOut();
     navigate("/login");
@@ -103,17 +134,22 @@ export default function Dashboard() {
         );
 
       const matchesType = type === "all" || p.property_type === type;
-      const matchesRent = !maxRent || Number(p.rent) <= Number(maxRent);
+      const matchesListing = (p.listing_type || "rent") === listingType;
+      const matchesRent = listingType !== "rent" || !maxRent || Number(p.rent) <= Number(maxRent);
+      const matchesSale = listingType !== "sale" || !maxSalePrice || Number(p.sale_price) <= Number(maxSalePrice);
 
-      return matchesSearch && matchesCity && matchesType && matchesRent;
+      return matchesSearch && matchesCity && matchesType && matchesListing && matchesRent && matchesSale;
     });
-  }, [properties, search, city, type, maxRent]);
+  }, [properties, search, city, type, listingType, maxRent, maxSalePrice]);
 
   const categories = [
     { id: "house", hi: "मकान", en: "House", Icon: Home },
     { id: "room", hi: "कमरा", en: "Room", Icon: BedDouble },
     { id: "shop", hi: "दुकान", en: "Shop", Icon: Store },
-    { id: "office", hi: "ऑफिस", en: "Office", Icon: BriefcaseBusiness }
+    { id: "office", hi: "ऑफिस", en: "Office", Icon: BriefcaseBusiness },
+    { id: "plot", hi: "प्लॉट", en: "Plot", Icon: Building2 },
+    { id: "land", hi: "कृषि भूमि", en: "Agricultural Land", Icon: Trees },
+    { id: "warehouse", hi: "गोदाम", en: "Warehouse", Icon: Warehouse }
   ];
 
   if (loading) {
@@ -158,6 +194,10 @@ export default function Dashboard() {
       <main className="tenant-main">
         <section className="tenant-search-panel">
           <h2>{hi ? "अपनी पसंद की प्रॉपर्टी खोजें" : "Find Your Property"}</h2>
+          <div className="tenant-listing-switch">
+            <button type="button" className={listingType === "rent" ? "selected" : ""} onClick={() => {setListingType("rent"); setMaxSalePrice("");}}>Rent / किराये पर</button>
+            <button type="button" className={listingType === "sale" ? "selected" : ""} onClick={() => {setListingType("sale"); setMaxRent("");}}>Buy / खरीदें</button>
+          </div>
           <div className="tenant-search-grid">
             <label>
               <span><Search size={15}/> {hi ? "क्या खोज रहे हैं?" : "What are you looking for?"}</span>
@@ -169,12 +209,17 @@ export default function Dashboard() {
               <input value={city} onChange={e => setCity(e.target.value)}
                 placeholder={hi ? "शहर का नाम" : "City name"}/>
             </label>
-            <label>
-              <span>{hi ? "अधिकतम मासिक किराया" : "Maximum Monthly Rent"}</span>
-              <input type="number" min="0" value={maxRent}
-                onChange={e => setMaxRent(e.target.value)}
-                placeholder={hi ? "जैसे 5000" : "e.g. 5000"}/>
-            </label>
+            {listingType === "rent" ? (
+              <label>
+                <span>Maximum Monthly Rent</span>
+                <input type="number" min="0" value={maxRent} onChange={e => setMaxRent(e.target.value)} placeholder="e.g. 5000"/>
+              </label>
+            ) : (
+              <label>
+                <span>Maximum Sale Price</span>
+                <input type="number" min="0" value={maxSalePrice} onChange={e => setMaxSalePrice(e.target.value)} placeholder="e.g. 2500000"/>
+              </label>
+            )}
           </div>
         </section>
 
@@ -226,15 +271,26 @@ export default function Dashboard() {
                   </button>
                 </div>
                 <div className="tenant-property-info">
-                  <span className="tenant-property-type">{p.property_type}</span>
+                  <span className="tenant-property-type">{p.property_type} | {p.listing_type} | Sale: {String(p.sale_price)}</span>
                   <h3>{p.title}</h3>
                   <p className="tenant-location"><MapPin size={15}/> {p.address}, {p.city}</p>
-                  <strong className="tenant-rent">{Number(p.rent || 0).toLocaleString("en-IN")} <small>/{hi ? "महीना" : "month"}</small></strong>
-                  <p>{hi ? "एडवांस" : "Deposit"}: {Number(p.deposit || 0).toLocaleString("en-IN")}</p>
-                  {p.phone && (
-                    <a className="tenant-contact" href={`https://wa.me/91${String(p.phone).replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent("नमस्ते, आपकी प्रॉपर्टी के बारे में जानकारी चाहिए।")}`} target="_blank" rel="noreferrer">
-                      <Phone size={16}/> {hi ? "WhatsApp संपर्क" : "Contact on WhatsApp"}
-                    </a>
+                  {p.listing_type === "sale" ? (
+                    <strong className="tenant-rent">Rs. {Number(p.sale_price || 0).toLocaleString("en-IN")} <small>{hi ? "कुल कीमत" : "Total Price"}</small></strong>
+                  ) : (
+                    <strong className="tenant-rent">Rs. {Number(p.rent || 0).toLocaleString("en-IN")} <small>/{hi ? "महीना" : "month"}</small></strong>
+                  )}
+                  {p.listing_type !== "sale" && <p>{hi ? "एडवांस" : "Deposit"}: Rs. {Number(p.deposit || 0).toLocaleString("en-IN")}</p>}
+
+                  {p.listing_type === "sale" && (
+                    <button className="tenant-contact" type="button" disabled={inquirySavingId === p.id} onClick={() => submitBuyInquiry(p)}>
+                      {inquirySavingId === p.id ? "Submitting..." : "Submit Buy Inquiry"}
+                    </button>
+                  )}
+                  {inquiryNotice && <p className="tenant-inquiry-notice">{inquiryNotice}</p>}
+                  {p.listing_type !== "sale" && (
+                    <button className="tenant-contact" type="button" disabled={inquirySavingId === p.id} onClick={() => submitContactRequest(p)}>
+                      {inquirySavingId === p.id ? "Submitting..." : "Contact Owner"}
+                    </button>
                   )}
                 </div>
               </article>

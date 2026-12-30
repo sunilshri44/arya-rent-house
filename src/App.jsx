@@ -74,15 +74,16 @@ function App() {
   const [showPhotoViewer, setShowPhotoViewer] = useState(false);
   const [visitName, setVisitName] = useState('');
   const [visitPhone, setVisitPhone] = useState('');
+  const [inquiryMessage, setInquiryMessage] = useState('');
   const [visitDate, setVisitDate] = useState('');
   const [visitTime, setVisitTime] = useState('');
   const [loadingProperties, setLoadingProperties] = useState(true);
   useEffect(() => {
     const loadProperties = async () => {
-      const { data, error } = await supabase.from("properties").select("*").eq("status", "available").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("public_properties").select("*").eq("status", "available").order("created_at", { ascending: false });
       if (error) { console.error("Property load error:", error); }
-      else { setProperties((data || []).map(p => ({ id: p.id, type: ({ house: "\u092e\u0915\u093e\u0928", room: "\u0915\u092e\u0930\u093e", shop: "\u0926\u0941\u0915\u093e\u0928", office: "\u0911\u092b\u093f\u0938" })[p.property_type] || p.property_type, title: p.title, location: [p.address, p.city === "Aron" ? "\u0906\u0930\u094b\u0928" : p.city, p.district === "Guna" ? "\u0917\u0941\u0928\u093e" : p.district].filter(Boolean).join(", "), rent: Number(p.rent || 0), deposit: Number(p.deposit || 0), area: p.area || "",
-    images: p.images || [], image: p.images?.[0] || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000", tag: "\u0909\u092a\u0932\u092c\u094d\u0927", phone: p.phone, description: p.description }))); }
+      else { setProperties((data || []).map(p => ({ id: p.id, owner_id: p.owner_id, type: ({ house: "\u092e\u0915\u093e\u0928", room: "\u0915\u092e\u0930\u093e", shop: "\u0926\u0941\u0915\u093e\u0928", office: "\u0911\u092b\u093f\u0938" })[p.property_type] || p.property_type, title: p.title, location: [p.address, p.city === "Aron" ? "\u0906\u0930\u094b\u0928" : p.city, p.district === "Guna" ? "\u0917\u0941\u0928\u093e" : p.district].filter(Boolean).join(", "), listing_type: p.listing_type || "rent", sale_price: p.sale_price, rent: Number(p.rent || 0), deposit: Number(p.deposit || 0), area: p.area || "",
+    images: p.images || [], image: p.images?.[0] || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000", tag: "\u0909\u092a\u0932\u092c\u094d\u0927", description: p.description }))); }
       setLoadingProperties(false);
     };
     loadProperties();
@@ -116,6 +117,24 @@ function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     setMobileMenu(false);
   };
+
+  async function submitBuyInquiry() {
+    const customerPhone = visitPhone.replace(/\D/g, "").slice(-10);
+    if (!visitName.trim() || !/^\d{10}$/.test(customerPhone)) { alert("Please enter your name and valid 10-digit mobile number."); return; }
+    if (!selectedProperty?.id || !selectedProperty?.owner_id) { alert("Property information is incomplete."); return; }
+    const { error } = await supabase.from("property_inquiries").insert({
+      property_id: selectedProperty.id,
+      owner_id: selectedProperty.owner_id,
+      customer_id: null,
+      customer_name: visitName.trim(),
+      customer_phone: customerPhone,
+      message: inquiryMessage.trim() || ("Interested in buying " + selectedProperty.title),
+      inquiry_status: "pending"
+    });
+    if (error) { alert("Inquiry failed: " + error.message); return; }
+    alert("Your buying inquiry has been submitted successfully!");
+    setVisitName(""); setVisitPhone(""); setInquiryMessage("");
+  }
 
   return (
     <main className="site">
@@ -463,26 +482,20 @@ function App() {
             <div className="property-modal-content">
               <h2>{selectedProperty.title}</h2>
               <p>{selectedProperty.location}</p>
-              <h3>₹{selectedProperty.rent?.toLocaleString("en-IN")} / महीना</h3>
-              <p>एडवांस: ₹{selectedProperty.deposit?.toLocaleString("en-IN")}</p>
+              <h3>{selectedProperty.listing_type === "sale" ? "Sale Price: Rs. " + Number(selectedProperty.sale_price || 0).toLocaleString("en-IN") : "Rent: Rs. " + Number(selectedProperty.rent || 0).toLocaleString("en-IN") + " / month"}</h3>
+              {selectedProperty.listing_type !== "sale" && <p>Deposit: Rs. {Number(selectedProperty.deposit || 0).toLocaleString("en-IN")}</p>}
               <p>क्षेत्रफल: {selectedProperty.area || "उपलब्ध नहीं"}</p>
-              <p>{selectedProperty.description || "अतिरिक्त विवरण उपलब्ध नहीं है।"}</p>
-
-              {selectedProperty.phone && (
-                <div className="property-modal-actions">
-                  <a href={`tel:${selectedProperty.phone}`}>
-                    <Phone size={18} /> कॉल करें
-                  </a>
-                  <a
-                    href={`https://wa.me/91${String(selectedProperty.phone).replace(/\D/g, "").slice(-10)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    WhatsApp पर संपर्क करें
-                  </a>
+              <p>{(selectedProperty.description || "अतिरिक्त विवरण उपलब्ध नहीं है।").replace(/(?:\+91[\s-]*)?\b\d[\d\s-]{8,}\d\b/g, "[मोबाइल नंबर छिपाया गया]")}</p>
+              {selectedProperty.listing_type === "sale" ? (
+                <div className="visit-booking" style={{marginTop:"22px",padding:"18px",border:"1px solid #dce5ed",borderRadius:"12px"}}>
+                  <h3>Buy Inquiry - खरीदने की पूछताछ</h3>
+                  <input type="text" placeholder="आपका नाम" value={visitName} onChange={e => setVisitName(e.target.value)} style={{width:"100%",padding:"11px",marginBottom:"10px",boxSizing:"border-box"}} />
+                  <input type="tel" placeholder="मोबाइल नंबर" value={visitPhone} onChange={e => setVisitPhone(e.target.value)} style={{width:"100%",padding:"11px",marginBottom:"10px",boxSizing:"border-box"}} />
+                  <textarea placeholder="संदेश (वैकल्पिक)" value={inquiryMessage} onChange={e => setInquiryMessage(e.target.value)} style={{width:"100%",padding:"11px",marginBottom:"10px",boxSizing:"border-box"}} />
+                  <button type="button" onClick={submitBuyInquiry} style={{width:"100%",padding:"13px",background:"#087443",color:"#fff",border:"none",borderRadius:"8px",fontWeight:"700",cursor:"pointer"}}>Send Buy Inquiry</button>
                 </div>
-              )}
-              <div className="visit-booking" style={{marginTop:"22px",padding:"18px",border:"1px solid #dce5ed",borderRadius:"12px"}}>
+              ) : (
+                <div className="visit-booking" style={{marginTop:"22px",padding:"18px",border:"1px solid #dce5ed",borderRadius:"12px"}}>
                 <h3>{"\u092E\u0915\u093E\u0928 \u0926\u0947\u0916\u0928\u0947 \u0915\u0940 \u0935\u093F\u091C\u093C\u093F\u091F \u092C\u0941\u0915 \u0915\u0930\u0947\u0902"}</h3>
                 <input type="text" placeholder={"\u0906\u092A\u0915\u093E \u0928\u093E\u092E"} value={visitName} onChange={e => setVisitName(e.target.value)} style={{width:"100%",padding:"11px",marginBottom:"10px",boxSizing:"border-box"}} />
                 <input type="tel" placeholder={"\u0906\u092A\u0915\u093E \u092E\u094B\u092C\u093E\u0907\u0932 \u0928\u0902\u092C\u0930"} value={visitPhone} onChange={e => setVisitPhone(e.target.value)} style={{width:"100%",padding:"11px",marginBottom:"10px",boxSizing:"border-box"}} />
@@ -499,9 +512,6 @@ function App() {
                   const customerPhone = visitPhone.replace(/\D/g, "").slice(-10);
                   if (!visitName.trim() || !/^\d{10}$/.test(customerPhone) || !visitDate || !visitTime) { alert("\u0915\u0943\u092A\u092F\u093E \u0938\u092D\u0940 \u091C\u093E\u0928\u0915\u093E\u0930\u0940 \u0938\u0939\u0940 \u092D\u0930\u0947\u0902\u0964"); return; }
                   if (visitDate < new Date().toLocaleDateString("en-CA")) { alert("\u092A\u093F\u091B\u0932\u0940 \u0924\u093E\u0930\u0940\u0916 \u091A\u0941\u0928\u0928\u093E \u0938\u0902\u092D\u0935 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964"); return; }
-                  const ownerPhone = String(selectedProperty.phone || "").replace(/\D/g, "").slice(-10);
-                  if (!/^\d{10}$/.test(ownerPhone)) { alert("\u092E\u0915\u093E\u0928 \u092E\u093E\u0932\u093F\u0915 \u0915\u093E \u0938\u0939\u0940 \u092E\u094B\u092C\u093E\u0907\u0932 \u0928\u0902\u092C\u0930 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964"); return; }
-                  const whatsappWindow = window.open("about:blank", "_blank");
                   const propertyId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(selectedProperty.id)) ? selectedProperty.id : null;
                   const bookingId = crypto.randomUUID();
                   const { error } = await supabase.from("property_visits").insert({
@@ -513,13 +523,15 @@ function App() {
                     visit_date: visitDate,
                     visit_time: visitTime
                   });
-                  if (error) { if (whatsappWindow) whatsappWindow.close(); console.error(error); const msg = String(error.message || ""); if (msg.includes("Booking limit reached")) { alert("\u0906\u092A \u0907\u0938 \u092A\u094D\u0930\u0949\u092A\u0930\u094D\u091F\u0940 \u0915\u0947 \u0932\u093F\u090F \u092A\u093F\u091B\u0932\u0947 24 \u0918\u0902\u091F\u0947 \u092E\u0947\u0902 2 \u092C\u093E\u0930 \u0935\u093F\u091C\u093C\u093F\u091F \u092C\u0941\u0915 \u0915\u0930 \u091A\u0941\u0915\u0947 \u0939\u0948\u0902\u0964 \u0915\u0943\u092A\u092F\u093E 24 \u0918\u0902\u091F\u0947 \u092C\u093E\u0926 \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902\u0964"); } else { alert("Booking save failed: " + msg); } return; }
+                  if (error) { console.error(error); const msg = String(error.message || ""); if (msg.includes("Booking limit reached")) { alert("\u0906\u092A \u0907\u0938 \u092A\u094D\u0930\u0949\u092A\u0930\u094D\u091F\u0940 \u0915\u0947 \u0932\u093F\u090F \u092A\u093F\u091B\u0932\u0947 24 \u0918\u0902\u091F\u0947 \u092E\u0947\u0902 2 \u092C\u093E\u0930 \u0935\u093F\u091C\u093C\u093F\u091F \u092C\u0941\u0915 \u0915\u0930 \u091A\u0941\u0915\u0947 \u0939\u0948\u0902\u0964 \u0915\u0943\u092A\u092F\u093E 24 \u0918\u0902\u091F\u0947 \u092C\u093E\u0926 \u092A\u0941\u0928\u0903 \u092A\u094D\u0930\u092F\u093E\u0938 \u0915\u0930\u0947\u0902\u0964"); } else { alert("Booking save failed: " + msg); } return; }
                   const timeLabel = { morning: "\u0938\u0941\u092C\u0939", afternoon: "\u0926\u094B\u092A\u0939\u0930", evening: "\u0936\u093E\u092E" }[visitTime] || visitTime;
                   const message = `\u0928\u092E\u0938\u094D\u0924\u0947, \u092E\u0948\u0902 ${visitName} \u0939\u0942\u0901\u0964 ${selectedProperty.title} \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0935\u093F\u091C\u093C\u093F\u091F \u092C\u0941\u0915 \u0915\u0930\u0928\u093E \u091A\u093E\u0939\u0924\u093E/\u091A\u093E\u0939\u0924\u0940 \u0939\u0942\u0901\u0964 \u092E\u0947\u0930\u093E \u092E\u094B\u092C\u093E\u0907\u0932: ${customerPhone}, \u0924\u093E\u0930\u0940\u0916: ${visitDate}, \u0938\u092E\u092F: ${timeLabel}\u0964 Booking ID: ${bookingId}`;
-                  if (whatsappWindow) whatsappWindow.location.href = `https://wa.me/91${ownerPhone}?text=${encodeURIComponent(message)}`;
+                  const contactResult = await supabase.from("property_contact_requests").insert({ property_id: propertyId, owner_id: selectedProperty.owner_id, customer_name: visitName.trim(), customer_phone: customerPhone, message: message });
+                  if (contactResult.error) { console.error(contactResult.error); alert("Booking saved, but contact request failed: " + contactResult.error.message); return; }
                   alert("बुकिंग सफलतापूर्वक सेव हो गई। आपकी Booking ID: " + bookingId);
-                }} style={{width:"100%",padding:"13px",background:"#087443",color:"#fff",border:"none",borderRadius:"8px",fontWeight:"700",cursor:"pointer"}}>{"WhatsApp \u092A\u0930 \u0935\u093F\u091C\u093C\u093F\u091F \u0930\u093F\u0915\u094D\u0935\u0947\u0938\u094D\u091F \u092D\u0947\u091C\u0947\u0902"}</button>
+                }} style={{width:"100%",padding:"13px",background:"#087443",color:"#fff",border:"none",borderRadius:"8px",fontWeight:"700",cursor:"pointer"}}>{"\u0935\u093F\u091C\u093C\u093F\u091F \u092C\u0941\u0915\u093F\u0902\u0917 \u0915\u0930\u0947\u0902"}</button>
               </div>
+              )}
             </div>
           </div>
         </div>

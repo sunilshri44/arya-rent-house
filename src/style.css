@@ -1577,3 +1577,16 @@ a { text-decoration: none; color: inherit; }
     width: 100%;
   }
 }
+
+
+/* ARYA RENT HOUSE - RENT / BUY SWITCH */
+.tenant-listing-switch{display:flex;gap:12px;margin:0 0 20px;padding:5px;background:#edf3f8;border-radius:12px;width:fit-content;max-width:100%;}
+.tenant-listing-switch button{min-width:150px;padding:13px 24px;border:0;border-radius:9px;background:transparent;color:#42566b;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s ease;}
+.tenant-listing-switch button.selected{background:#1769aa;color:#fff;box-shadow:0 4px 12px #1769aa35;}
+.tenant-listing-switch button:last-child.selected{background:#16845b;box-shadow:0 4px 12px #16845b35;}
+.tenant-category-grid button{transition:transform .2s ease,box-shadow .2s ease;}
+.tenant-category-grid button:hover{transform:translateY(-3px);box-shadow:0 7px 18px #183b5d15;}
+@media(max-width:600px){
+  .tenant-listing-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;}
+  .tenant-listing-switch button{min-width:0;padding:13px 8px;font-size:14px;}
+}

@@ -14,6 +14,9 @@ export default function AdminDashboard() {
   const [profiles, setProfiles] = useState([]);
   const [visits, setVisits] = useState([]);
   const [rentRequests, setRentRequests] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
+  const [contactRequests, setContactRequests] = useState([]);
+  const [inquiryUpdatingId, setInquiryUpdatingId] = useState(null);
   const [visitLoading, setVisitLoading] = useState(false);
   const [visitUpdatingId, setVisitUpdatingId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -49,15 +52,13 @@ export default function AdminDashboard() {
       return;
     }
 
-    const [propertyResult, profileResult, visitResult, rentRequestResult] = await Promise.all([
-      supabase.from("properties").select("*")
-        .order("created_at", { ascending: false }),
-      supabase.from("profiles").select("*")
-        .order("created_at", { ascending: false }),
-      supabase.from("property_visits").select("*")
-        .order("created_at", { ascending: false }),
-      supabase.from("property_rent_requests").select("*")
-        .order("requested_at", { ascending: false })
+    const [propertyResult, profileResult, visitResult, rentRequestResult, inquiryResult, contactResult] = await Promise.all([
+      supabase.from("properties").select("*").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("property_visits").select("*").order("created_at", { ascending: false }),
+      supabase.from("property_rent_requests").select("*").order("requested_at", { ascending: false }),
+      supabase.from("property_inquiries").select("*").order("created_at", { ascending: false }),
+      supabase.from("property_contact_requests").select("*").order("created_at", { ascending: false })
     ]);
 
     if (propertyResult.error) {
@@ -84,9 +85,40 @@ export default function AdminDashboard() {
       setRentRequests(rentRequestResult.data || []);
     }
 
+    if (contactResult.error) setMessage(contactResult.error.message);
+    else setContactRequests(contactResult.data || []);
+
+    if (inquiryResult.error) {
+      setMessage(inquiryResult.error.message);
+    } else {
+      setInquiries(inquiryResult.data || []);
+    }
     setLoading(false);
   }
 
+  async function updateContactRequestStatus(id, status) {
+  setContactRequests(prev => prev.map(r => r.id === id ? { ...r, request_status: status } : r));
+  const { error } = await supabase.from("property_contact_requests").update({ request_status: status }).eq("id", id);
+  if (error) { setMessage("Contact status update failed: " + error.message); await loadAdmin(false); }
+  else setMessage("Contact request status updated.");
+}
+async function updateInquiryStatus(id, status) {
+    setInquiryUpdatingId(id);
+    setMessage("");
+    const { error } = await supabase
+      .from("property_inquiries")
+      .update({ inquiry_status: status })
+      .eq("id", id);
+    if (error) {
+      setMessage("Inquiry update failed: " + error.message);
+    } else {
+      setInquiries(prev => prev.map(item =>
+        item.id === id ? { ...item, inquiry_status: status } : item
+      ));
+      setMessage("Inquiry status updated successfully!");
+    }
+    setInquiryUpdatingId(null);
+  }
   async function updateVisitStatus(id, status) {
     setVisitUpdatingId(id);
     setMessage("");
@@ -369,7 +401,7 @@ export default function AdminDashboard() {
 
                   <h2 style={{ color: "#12658a" }}>
                     <IndianRupee size={19} style={{ verticalAlign: "middle" }} />
-                    {Number(p.rent || 0).toLocaleString("en-IN")} / month
+                    {p.listing_type === "sale" ? "Sale Price: " + Number(p.sale_price || 0).toLocaleString("en-IN") : "Rent: " + Number(p.rent || 0).toLocaleString("en-IN") + " / month"}
                   </h2>
 
                   <p><b>Property Type:</b> {p.property_type}</p>
@@ -496,6 +528,46 @@ export default function AdminDashboard() {
           })}
         </section>
 
+        <section style={{ ...cardStyle, marginTop: 20 }}>
+          <h2>Buy Inquiry Management</h2>
+          <p>Total Inquiries: {inquiries.length}</p>
+          {inquiries.map(item => (
+            <div key={item.id} style={{ padding: 15, marginTop: 10, border: "1px solid #ddd", borderRadius: 8 }}>
+              <h3>{properties.find(p => p.id === item.property_id)?.title || "Property"}</h3>
+              <p>Customer: {item.customer_name}</p>
+              <p>Mobile: {item.customer_phone}</p>
+              <a href={`tel:${item.customer_phone}`} style={buttonStyle}>Call Customer</a>
+              <a href={`https://wa.me/91${item.customer_phone}`} target="_blank" rel="noreferrer" style={buttonStyle}>WhatsApp</a>
+              <p>Status: {item.inquiry_status}</p>
+              <select value={item.inquiry_status} disabled={inquiryUpdatingId === item.id} onChange={e => updateInquiryStatus(item.id, e.target.value)}>
+                <option value="pending">Pending</option>
+                <option value="contacted">Contacted</option>
+                <option value="closed">Closed</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          ))}
+        </section>
+        <section style={{ ...cardStyle, marginTop: 20 }}>
+          <h2>Customer Contact Requests</h2>
+          <p>Total Requests: {contactRequests.length}</p>
+          {contactRequests.map(r => (
+            <div key={r.id} style={{ padding: 15, marginTop: 10, border: "1px solid #ddd", borderRadius: 8 }}>
+              <h3>{properties.find(p => p.id === r.property_id)?.title || "Property"}</h3>
+              <p>Customer: {r.customer_name}</p>
+              <p>Mobile: {r.customer_phone}</p>
+              <p>Message: {r.message || "-"}</p>
+              <p>Date: {new Date(r.created_at).toLocaleString("en-IN")}</p>
+              <a href={`tel:${r.customer_phone}`} style={buttonStyle}>Call Customer</a>
+              <select value={r.request_status} onChange={e => updateContactRequestStatus(r.id, e.target.value)}>
+                <option value="pending">Pending</option>
+                <option value="contacted">Contacted</option>
+                <option value="closed">Closed</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          ))}
+        </section>
               <section style={{ ...cardStyle, marginTop: 20 }}><h2>Booking Management</h2><p>Total Bookings: {visits.length}</p>{visits.map(v => <div key={v.id} style={{ padding: 15, marginTop: 10, border: "1px solid #ddd", borderRadius: 8 }}><h3>{v.customer_name}</h3><p>Mobile: {v.customer_phone}</p><p>Property: {v.property_title}</p><p>Date: {v.visit_date} | Time: {v.visit_time}</p><p>Status: {v.status}</p><a href={`tel:${v.customer_phone}`} style={buttonStyle}>Call</a> <a href={`https://wa.me/91${v.customer_phone}`} target="_blank" rel="noreferrer" style={buttonStyle}>WhatsApp</a> <select value={v.status} disabled={visitUpdatingId === v.id} onChange={e => updateVisitStatus(v.id,e.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>)}</section>
 </main>
     </div>

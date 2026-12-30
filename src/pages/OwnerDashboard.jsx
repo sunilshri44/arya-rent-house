@@ -14,6 +14,7 @@ export default function OwnerDashboard() {
   const [bookingDateFilter, setBookingDateFilter] = useState('');
   const [visitUpdatingId, setVisitUpdatingId] = useState(null);
   const [rentRequests, setRentRequests] = useState([]);
+  const [contactRequests, setContactRequests] = useState([]);
   const [rentRequestSavingId, setRentRequestSavingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -22,10 +23,12 @@ export default function OwnerDashboard() {
   const [previews, setPreviews] = useState([]);
 
   const [form, setForm] = useState({
+    listing_type: "rent",
     title: "",
     property_type: "house",
     description: "",
     rent: "",
+    sale_price: "",
     deposit: "",
     area: "",
     address: "",
@@ -164,6 +167,14 @@ export default function OwnerDashboard() {
       setRentRequests(requestData || []);
     }
 
+    const { data: contactData, error: contactError } = await supabase
+      .from("property_contact_requests")
+      .select("*")
+      .eq("owner_id", ownerId)
+      .order("created_at", { ascending: false });
+    if (contactError) setMessage(contactError.message);
+    else setContactRequests(contactData || []);
+
     const propertyIds = (data || []).map(p => p.id);
     if (propertyIds.length === 0) {
       setVisits([]);
@@ -220,6 +231,19 @@ export default function OwnerDashboard() {
     if (error) setMessage("Request failed: " + error.message);
     else { setRentRequests(prev => [data, ...prev]); setMessage("Request sent to admin for approval."); }
     setRentRequestSavingId(null);
+  }
+  async function updateContactStatus(id, status) {
+    const { error } = await supabase
+      .from("property_contact_requests")
+      .update({ request_status: status })
+      .eq("id", id)
+      .eq("owner_id", user.id);
+    if (error) {
+      setMessage("Contact update failed: " + error.message);
+      return;
+    }
+    setContactRequests(prev => prev.map(r => r.id === id ? { ...r, request_status: status } : r));
+    setMessage("Contact request status updated.");
   }
   async function updateVisitStatus(id, status) {
     setVisitUpdatingId(id);
@@ -284,7 +308,8 @@ export default function OwnerDashboard() {
         .from("properties")
         .insert({
           ...form,
-          rent: Number(form.rent),
+          sale_price: form.listing_type === "sale" ? Number(form.sale_price) : null,
+          rent: form.listing_type === "rent" ? Number(form.rent) : null,
           deposit: Number(form.deposit || 0),
           owner_id: auth.user.id,
           status: "pending",
@@ -333,10 +358,12 @@ export default function OwnerDashboard() {
 
       setMessage("प्रॉपर्टी और फोटो सफलतापूर्वक जमा हो गए। Admin Verification के बाद दिखाई देंगे।");
       setForm({
+        listing_type: "rent",
         title: "",
         property_type: "house",
         description: "",
         rent: "",
+    sale_price: "",
         deposit: "",
         area: "",
         address: "",
@@ -396,26 +423,45 @@ export default function OwnerDashboard() {
             </label>
 
             <label>
+              Listing Purpose
+              <select name="listing_type" value={form.listing_type} onChange={updateField}>
+                <option value="rent">किराये पर देना / Rent</option>
+                <option value="sale">बिक्री करना / Sale</option>
+              </select>
+            </label>
+
+            <label>
               प्रॉपर्टी का प्रकार *
               <select name="property_type" value={form.property_type} onChange={updateField}>
                 <option value="house">मकान / House</option>
                 <option value="room">कमरा / Room</option>
                 <option value="shop">दुकान / Shop</option>
                 <option value="office">ऑफिस / Office</option>
-              </select>
+                              <option value="plot">प्लॉट / Plot</option>
+                <option value="land">कृषि भूमि / Agricultural Land</option>
+                <option value="warehouse">गोदाम / Warehouse</option>
+</select>
             </label>
 
-            <label>
-              मासिक किराया () *
-              <input type="number" min="1" name="rent" value={form.rent}
-                onChange={updateField} placeholder="जैसे 5000" required/>
-            </label>
+            {form.listing_type === "rent" && (
+              <label>
+                Monthly Rent (Rs.) *
+                <input type="number" min="1" name="rent" value={form.rent} onChange={updateField} placeholder="e.g. 5000" required/>
+              </label>
+            )}
+            {form.listing_type === "sale" && (
+              <label>
+                Sale Price (Rs.) *
+                <input type="number" min="1" name="sale_price" value={form.sale_price} onChange={updateField} placeholder="e.g. 2500000" required/>
+              </label>
+            )}
 
-            <label>
-              एडवांस / Deposit ()
-              <input type="number" min="0" name="deposit" value={form.deposit}
-                onChange={updateField} placeholder="जैसे 10000"/>
-            </label>
+            {form.listing_type === "rent" && (
+              <label>
+                Deposit (Rs.)
+                <input type="number" min="0" name="deposit" value={form.deposit} onChange={updateField} placeholder="e.g. 10000"/>
+              </label>
+            )}
 
             <label>
               क्षेत्रफल / Area
@@ -612,6 +658,16 @@ export default function OwnerDashboard() {
         </section>
 
 <section className="owner-list-card">
+<div className="owner-list-heading"><h2>Customer Contact Requests</h2><strong>{contactRequests.length} Requests</strong></div>
+{contactRequests.length === 0 ? <p className="owner-no-list">No contact requests yet.</p> : <div className="owner-property-list">
+{contactRequests.map(r => <article key={r.id} className="owner-property-item">
+<div><strong>{r.customer_name}</strong>
+<p>Mobile: <a href={"tel:" + r.customer_phone}>{r.customer_phone}</a></p>
+<p>Property: {properties.find(p => p.id === r.property_id)?.title || "Property"}</p>
+<p>Message: {r.message || "-"}</p>
+<p>Date: {new Date(r.created_at).toLocaleString("en-IN")}</p></div>
+<select value={r.request_status} onChange={e => updateContactStatus(r.id, e.target.value)}><option value="pending">Pending</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="rejected">Rejected</option></select></article>)}</div>}</section>
+<section className="owner-list-card">
           <div className="owner-list-heading">
             <h2>मेरी बुकिंग / My Bookings</h2>
             <strong>{visits.length} बुकिंग</strong>
@@ -647,8 +703,8 @@ export default function OwnerDashboard() {
                     <p>प्रॉपर्टी: {v.property_title}</p>
                     <p>मुलाकात: {v.visit_date} | समय: {v.visit_time === "morning" ? "सुबह" : v.visit_time === "afternoon" ? "दोपहर" : "शाम"}</p>
                     <a href={`tel:${v.customer_phone}`}>कॉल करें</a>
-                    {" | "}
-                    <a href={`https://wa.me/91${v.customer_phone}`} target="_blank" rel="noreferrer">WhatsApp</a>
+
+
                   </div>
                   <select
                     value={v.status}
